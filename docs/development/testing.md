@@ -2,11 +2,11 @@
 
 ## Current state (verified)
 
-- **Very few tests:** `modules/common/test/core/result_type_test.dart` and `modules/domain/test/env/env_config_test.dart`.
-  `app` and `data` have no `test/` directory.
+- **Very few tests:** `modules/common/test/core/result_type_test.dart`, `modules/domain/test/env/env_config_test.dart`
+  and `app/test/presentation/utils/lang_extensions_test.dart` (localization delegates). `data` has no `test/` directory.
 - There are no integration tests (`integration_test/`), no golden tests, and no mocks or fakes checked in.
 - The test dependencies are declared but unused:
-  - `app`: `flutter_test`, `bloc_test`, `mocktail`, `build_runner`
+  - `app`: `bloc_test`, `mocktail`, `build_runner` (`flutter_test` is used)
   - `domain`, `data`: `flutter_test`, `mocktail`
   - `tool/project_init` (pure Dart): `test`. Its suite initializes a temporary copy of the repository
   - `common`: `flutter_test` only
@@ -47,7 +47,7 @@ These follow from the declared dev dependencies and the architecture. Keep new s
 - **Mocks**: use `mocktail` (no codegen). It's the only mocking library declared. Don't add `mockito`, which needs
   build_runner and produces generated `*.mocks.dart` files.
 - When you add a package's first tests, add `<pkg>/test` to `sonar.tests` in `sonar-project.properties`. It
-  currently lists `modules/common/test` and `modules/domain/test`, which are the directories that exist.
+  currently lists `app/test`, `modules/common/test` and `modules/domain/test`, which are the directories that exist.
 - Changing a template file the initializer edits? Run `cd tool/project_init && dart test`; it fails on drift.
 - Added or upgraded a dependency? The same tests fail if it brings in a package missing from
   `tool/project_init/lib/src/resolved_packages.dart`; add the names they report.

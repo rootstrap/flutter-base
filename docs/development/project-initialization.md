@@ -50,8 +50,8 @@ both states. Only project-specific automation is off.
 
 ```bash
 git clone <your new repository> && cd <your new repository>
-dart pub global activate fvm && fvm install      # Flutter 3.47.5 from .fvmrc
-dart pub global activate melos                   # Melos 8.9
+dart pub global activate fvm && fvm install      # Flutter 3.50.1 from .fvmrc
+dart pub global activate melos                   # Melos 8.10
 melos run init                                   # prompts for the values below
 melos bootstrap
 melos run verify
@@ -105,7 +105,7 @@ Exit codes: `0` success, `1` invalid input or error, `2` usage error, `3` alread
 | Android sources | `app/android/app/src/main/kotlin/<package path>/` | `MainActivity.kt` moves to the new package directory, its `package` line is updated, and empty old directories are removed |
 | iOS | `app/ios/Flutter/AppIdentity.xcconfig` | `APP_BUNDLE_ID` and `APP_DISPLAY_NAME`. Every build configuration derives from them (see below) |
 | Web | `app/web/index.html`, `app/web/manifest.json` | Title and app names |
-| Localization | `intl_*.arb`, `locale/generated/**` | `appName`, written with intl_utils' escaping and then formatted |
+| Localization | `intl_*.arb`, `locale/generated/**` | `appName` in the .arb files and in the gen-l10n output (`l10n.dart`, `l10n_<locale>.dart`), written with gen-l10n's escaping |
 | SonarQube | `sonar-project.properties` | `sonar.projectKey=<package>`, `sonar.projectName=<name>` |
 
 iOS configurations derive from `AppIdentity.xcconfig`:
@@ -157,9 +157,9 @@ The APK should report `<android id>.debug` and your app name, and the simulator 
 
 | Tool | Version | Notes |
 |---|---|---|
-| Flutter / Dart | 3.47.5 / 3.13.4 | Pinned in `.fvmrc`. Packages require `sdk: ^3.13.0`, `flutter: >=3.47.0`. Update with `fvm use <version>` |
-| Melos | 8.9 | `dart pub global activate melos`. The workspace pins `melos: ^8.9.0`, and the global CLI delegates to it |
-| JDK | 17 | Gradle 9.3.1, Android Gradle Plugin 9.1.0, Kotlin 2.4.0 |
+| Flutter / Dart | 3.50.1 / 3.14.0 | Pinned in `.fvmrc`. Packages require `sdk: ^3.14.0`, `flutter: >=3.50.0`. Update with `fvm use <version>` |
+| Melos | 8.10 | `dart pub global activate melos`. The workspace pins `melos: ^8.10.2` and `cli_launcher: ^0.3.4+1` (older versions can't run Melos's nested commands on Dart 3.14), and the global CLI delegates to it |
+| JDK | 17 | Gradle 9.5.0, Android Gradle Plugin 9.3.1, Kotlin 2.4.20 (the Flutter 3.50 template versions; 3.50 refuses AGP < 9.1.1 and Gradle < 9.3.1) |
 | Android SDK | platform 37 (compileSdk), target 36, min 24 | `sdkmanager "platforms;android-37.0"`. compileSdk 37 is required by `permission_handler` 13. NDK 28.2 is installed by Gradle on first build |
 | Xcode | with the iOS 15.0+ SDK (validated with Xcode 27) | Deployment target iOS 15.0 |
 | CocoaPods | not needed | iOS uses Swift Package Manager, Flutter's default. If you add a plugin without SPM support, Flutter recreates a Podfile; see the note below |

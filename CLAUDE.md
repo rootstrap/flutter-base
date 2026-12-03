@@ -45,6 +45,8 @@ app  ──►  domain  ──►  common
 - **Navigation:** go_router, with the `Routes` enum and `Routers.appRouter` in `app/lib/presentation/navigation/routers.dart`. Auth gating is done with route `redirect` and a root `BlocListener<AuthCubit>`.
 - **Networking:** a single Dio instance from `NetworkConfig.provideDio`, with `AuthTokenInterceptor`. The base URL comes from `EnvConfig.apiUrl`.
 - **Persistence:** the `Preferences` interface over `SharedPreferences` (in `data`).
+- **Design widgets:** import `package:material_ui/material_ui.dart` / `package:cupertino_ui/cupertino_ui.dart`, not the
+  deprecated `package:flutter/material.dart` / `cupertino.dart` (analysis fails on the deprecation).
 - **Errors:** the sealed `Failure` hierarchy plus the `DioException.toFailure()` mapper (in `common`).
 - **Flavors:** `dev` / `qa` / `prod` entrypoints + `flutter_dotenv`. Read [docs/architecture/overview.md § Environments](docs/architecture/overview.md#environments-and-flavors) before touching env handling. It has known inconsistencies.
 - **Project identity** (name, package, bundle IDs) is kept in a few files the initializer owns: `flutter_base.json`,
@@ -96,8 +98,8 @@ addModule.py              pulls a module from rootstrap/flutter-modules (see kno
 
 ## Commands
 
-Toolchain: Flutter **3.47.5** (Dart **3.13.4**) pinned in `.fvmrc` (`dart pub global activate fvm`, then `fvm install`),
-Melos **8.9** (`dart pub global activate melos`), JDK **17**, Android SDK platform **37** (compileSdk; install it with
+Toolchain: Flutter **3.50.1** (Dart **3.14.0**) pinned in `.fvmrc` (`dart pub global activate fvm`, then `fvm install`),
+Melos **8.10** (`dart pub global activate melos`), JDK **17**, Android SDK platform **37** (compileSdk; install it with
 `sdkmanager "platforms;android-37.0"`), and Xcode with the iOS 15+ SDK. CocoaPods is not needed. Run Flutter through
 FVM (`fvm flutter …`) so you use the pinned SDK; the commands below say `flutter` for brevity.
 
@@ -150,13 +152,13 @@ Flavors: iOS has `Dev`/`QA`/`Runner` schemes (`--flavor dev|qa` works on iOS). A
     Identity files (`flutter_base.json`, `android/build.properties` identity keys, `ios/Flutter/AppIdentity.xcconfig`)
     are changed by the initializer. If you change a template file the initializer edits, update
     `tool/project_init/lib/src/plan.dart` too; its tests fail if the two drift apart.
-11. **Behavior changes need tests.** See [testing.md](docs/development/testing.md). Only `common` and `domain`
+11. **Behavior changes need tests.** See [testing.md](docs/development/testing.md). Only `app`, `common` and `domain`
     have a few, so create the package's `test/` directory as the guide describes rather than skipping. CI picks it up automatically.
 12. **Report pre-existing problems; don't silently fix them** in unrelated changes. Record them in
     known-issues.md instead.
 
 ### Generated / do-not-edit files
-- `app/lib/presentation/resources/locale/generated/**`: intl_utils output. Edit the `.arb` files and regenerate.
+- `app/lib/presentation/resources/locale/generated/**`: `flutter gen-l10n` output (configured in `app/l10n.yaml`). Edit the `.arb` files and regenerate.
 - `**/generated_plugin_registrant.*`, `app/linux/flutter/generated_*`, `ios/Flutter/Generated.xcconfig`: Flutter tool output.
 - `pubspec.lock` (a single workspace lock at the root, git-ignored), `.dart_tool/`, `.fvm/`, `build/`, `coverage/lcov*.info`.
 - `flutter_base.json`: written by the initializer only.

@@ -16,8 +16,8 @@ onboarding, home, splash) are there to show the patterns. Replace them with your
 - **Networking:** a Dio client with an auth-token interceptor and failure mapping.
 - **Navigation:** go_router, with auth redirects and deep links (app_links).
 - **Environments:** `dev` / `qa` / `prod` entrypoints and flutter_dotenv files.
-- **Localization:** intl + intl_utils (English and Spanish).
-- **Theming:** Material 3 light and dark themes.
+- **Localization:** Flutter's `gen-l10n` + intl (English and Spanish).
+- **Theming:** Material 3 light and dark themes, built on the `material_ui` / `cupertino_ui` packages.
 - **Tooling:** Melos 8 scripts, the project initializer, FVM-pinned Flutter, and GitHub Actions CI with an optional
   SonarQube scan.
 
@@ -25,8 +25,8 @@ onboarding, home, splash) are there to show the patterns. Replace them with your
 
 | Tool | Version | Install |
 |---|---|---|
-| Flutter / Dart | 3.47.5 / 3.13.4, pinned in `.fvmrc` | `dart pub global activate fvm`, then `fvm install` in the repo |
-| Melos | 8.9+ | `dart pub global activate melos` |
+| Flutter / Dart | 3.50.1 / 3.14.0, pinned in `.fvmrc` | `dart pub global activate fvm`, then `fvm install` in the repo |
+| Melos | 8.10+ | `dart pub global activate melos` |
 | JDK | 17 | For Android builds |
 | Android SDK | platform 37 | `sdkmanager "platforms;android-37.0"` |
 | Xcode | with the iOS 15.0+ SDK | For iOS builds. CocoaPods is **not** needed: iOS plugins use Swift Package Manager |
@@ -194,8 +194,10 @@ A change is done when `melos run verify` passes and the app launches. The full c
   wrong.
 
 Key conventions:
-- Put user-facing strings in `app/lib/presentation/resources/locale/intl_*.arb` (all locales), then regenerate.
-  Never edit `locale/generated/`.
+- Put user-facing strings in `app/lib/presentation/resources/locale/intl_*.arb` (all locales), then regenerate
+  (`melos run gen:l10n`; `flutter pub get` also regenerates). Never edit `locale/generated/`.
+- Import `package:material_ui/material_ui.dart` and `package:cupertino_ui/cupertino_ui.dart`. Flutter 3.50 deprecated
+  `package:flutter/material.dart` and `cupertino.dart`, and analysis fails on the deprecation.
 - Take spacing from `Dimen` and colors from the theme; don't hardcode them.
 - Keep repository interfaces in `domain` and their implementations in `data`. Pages talk to cubits, not to
   repositories.
@@ -225,9 +227,34 @@ CI reads the Flutter version from `.fvmrc`.
 
 ## Upgrading Flutter
 
-When the team agrees on a new version, run `fvm use <version>` at the repository root, update the `sdk`/`flutter`
-constraints in the pubspecs if needed, check `melos run verify` and the platform builds, and commit the updated
-`.fvmrc`.
+When the team agrees on a new version:
+
+1. Run `fvm use <version>` at the repository root, and update the `sdk`/`flutter` constraints in every pubspec.
+2. Read the [release notes](https://docs.flutter.dev/release/release-notes) and the
+   [breaking changes](https://docs.flutter.dev/release/breaking-changes) for every version in between.
+3. Upgrade dependencies (`fvm flutter pub upgrade`, and `--major-versions` when the changelogs allow it), and add the
+   package names the initializer tests report to `tool/project_init/lib/src/resolved_packages.dart`.
+4. Match the Android build tools (Gradle, AGP, Kotlin plugin) to the versions the new Flutter template uses. They are
+   listed in `packages/flutter_tools/lib/src/android/gradle_utils.dart` in the SDK.
+5. Check `melos run verify`, the Android, iOS and web builds, and that the app launches, then commit `.fvmrc` with
+   the rest.
+
+### Latest upgrade: Flutter 3.50.1 / Dart 3.14.0
+
+Upgraded from Flutter 3.47.5 / Dart 3.13.4:
+
+- **Design libraries:** Flutter 3.50 deprecated `package:flutter/material.dart` and `cupertino.dart`. The code now
+  imports `material_ui` and `cupertino_ui`, and takes the Material/Cupertino localization delegates from them.
+- **Localization:** `intl_utils` was discontinued and is replaced by Flutter's `gen-l10n` (`app/l10n.yaml`). The
+  class (`S`), the `.arb` files and `S.of(context)` calls are unchanged.
+- **Melos on Dart 3.14:** the workspace requires `cli_launcher` 0.3.4+1 or later, which Melos needs to run its
+  nested commands on Dart 3.14.
+- **Android:** Gradle 9.5.0, Android Gradle Plugin 9.3.1 and Kotlin 2.4.20, as the Flutter 3.50 template uses
+  (3.50 refuses AGP below 9.1.1).
+- **Dependencies:** `firebase_core` 5 (Firebase Android SDK 35, iOS SDK 13) and `cupertino_icons` 2, plus the latest
+  minor versions.
+- **Web:** `web/index.html` uses the `flutter_bootstrap.js` loader instead of the deprecated `loadEntrypoint`.
+- **Initializer:** app names can't contain `{` or `}`, which are placeholder syntax in `.arb` files.
 
 ## Contributing to the template
 

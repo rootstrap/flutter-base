@@ -181,8 +181,14 @@ Platform flavor support:
 
 ## Localization
 
-`intl` + `intl_utils` (the `flutter_intl` block in `app/pubspec.yaml`). ARB sources are
-`app/lib/presentation/resources/locale/intl_en.arb` / `intl_es.arb`, generated into `locale/generated/` as class `S`.
+Flutter's built-in generator (`flutter gen-l10n`, configured in `app/l10n.yaml`, with `generate: true` in
+`app/pubspec.yaml`) + `intl`. ARB sources are `app/lib/presentation/resources/locale/intl_en.arb` / `intl_es.arb`,
+generated into `locale/generated/` (`l10n.dart` plus one `l10n_<locale>.dart` per locale) as class `S`.
+`melos run gen:l10n` regenerates it, and so does `flutter pub get`; commit the output.
+Material and Cupertino come from the `material_ui` / `cupertino_ui` packages (Flutter 3.50 deprecated
+`package:flutter/material.dart` and `cupertino.dart`), so take `GlobalMaterialLocalizations` and
+`GlobalCupertinoLocalizations` from them and import only `GlobalWidgetsLocalizations` from `flutter_localizations`;
+importing all of `flutter_localizations` next to `material_ui` is an `ambiguous_import` error.
 Use `S.of(context).key`. The supported locales and the `AppLang` ↔ `Locale` map are in
 `app/lib/presentation/utils/lang_extensions.dart`. The domain enum `AppLang` must stay in sync with that map.
 
