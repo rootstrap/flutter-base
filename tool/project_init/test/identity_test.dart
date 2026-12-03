@@ -23,6 +23,8 @@ void main() {
         r'a\b',
         '@string/app',
         '?attr',
+        'My {App}',
+        'a}b',
       ]) {
         expect(validator.displayName(name), isNotNull, reason: name);
       }

@@ -12,7 +12,6 @@ dependencies:
   flutter:
     sdk: flutter
   intl: ^0.20.3
-  intl_utils: ^2.8.16
   cupertino_icons: ^2.0.0
   async: ^2.13.1
   flutter_bloc: ^9.1.2

@@ -87,9 +87,9 @@ melos:
 
     gen:l10n:
       description: Regenerate the localization code from the .arb files.
-      exec: dart run intl_utils:generate && dart format lib/presentation/resources/locale/generated
+      exec: flutter gen-l10n
       packageFilters:
-        fileExists: lib/presentation/resources/locale/intl_en.arb
+        fileExists: l10n.yaml
 
     pub:runner:
       description: Run build_runner in the packages that depend on it.

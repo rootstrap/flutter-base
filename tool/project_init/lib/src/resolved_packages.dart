@@ -83,7 +83,6 @@ const resolvedPackageNames = <String>{
   'image',
   'image_size_getter',
   'intl',
-  'intl_utils',
   'io',
   'jni',
   'jni_util',

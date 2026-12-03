@@ -131,13 +131,15 @@ sdks:
           jsonDecode(read('$locale/intl_en.arb'))['appName'],
           "Joe's Café",
         );
-        expect(
-          read('$locale/generated/intl/messages_en.dart'),
-          contains(r'''simpleMessage("Joe\'s Café")'''),
-        );
+        for (final messages in ['l10n_en.dart', 'l10n_es.dart']) {
+          expect(
+            read('$locale/generated/$messages'),
+            contains(r"""String get appName => 'Joe\'s Café';"""),
+          );
+        }
         expect(
           read('$locale/generated/l10n.dart'),
-          contains(r"""Intl.message('Joe\'s Café', name: 'appName'"""),
+          contains(r"""/// **'Joe\'s Café'**"""),
         );
 
         final sonar = read('sonar-project.properties');
@@ -358,7 +360,7 @@ sdks:
 }
 
 const generatedMessages =
-    'app/lib/presentation/resources/locale/generated/intl/messages_en.dart';
+    'app/lib/presentation/resources/locale/generated/l10n_en.dart';
 
 /// Copies the files git tracks (plus new, unignored ones) into a temp dir.
 Directory _copyRepository(Directory root) {
