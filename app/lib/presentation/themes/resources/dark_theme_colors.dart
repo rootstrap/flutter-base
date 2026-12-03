@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:app/presentation/themes/resources/app_theme_data.dart';
 
 /// Change the colors for the dark theme

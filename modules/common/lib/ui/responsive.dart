@@ -1,7 +1,7 @@
 import 'package:common/devices/platform/abstract/app_platform.dart';
 import 'package:common/devices/platform/abstract/platform_info.dart';
 import 'package:common/init.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ResponsiveBuilder extends StatelessWidget {
   final ResponsiveWidgetBuilder small;

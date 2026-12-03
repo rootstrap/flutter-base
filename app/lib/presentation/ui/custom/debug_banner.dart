@@ -5,7 +5,7 @@ import 'package:domain/bloc/app/app_cubit.dart';
 import 'package:domain/bloc/app/app_state.dart';
 import 'package:domain/bloc/auth/auth_cubit.dart';
 import 'package:domain/models/app_lang.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
 

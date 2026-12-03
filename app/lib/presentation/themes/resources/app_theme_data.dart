@@ -1,5 +1,5 @@
 import 'package:app/presentation/themes/local_theme.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AppThemeData {
   // Use to define if is dark or light theme

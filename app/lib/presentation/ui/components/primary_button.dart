@@ -1,5 +1,5 @@
 import 'package:app/presentation/resources/resources.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class PrimaryButton extends StatelessWidget {
   final String label;

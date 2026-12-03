@@ -1,7 +1,7 @@
 import 'package:app/presentation/resources/resources.dart';
 import 'package:app/presentation/ui/pages/auth/login/login_form.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class LoginPage extends StatelessWidget {
   const LoginPage({super.key});
