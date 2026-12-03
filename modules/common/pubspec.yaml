@@ -5,19 +5,19 @@ version: 0.0.1
 resolution: workspace
 
 environment:
-  sdk: ^3.13.0
-  flutter: ">=3.47.0"
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
 
 dependencies:
   flutter:
     sdk: flutter
   intl: ^0.20.3
   intl_utils: ^2.8.16
-  cupertino_icons: ^1.0.9
+  cupertino_icons: ^2.0.0
   async: ^2.13.1
-  flutter_bloc: ^9.1.1
+  flutter_bloc: ^9.1.2
   get_it: ^9.3.0
-  package_info_plus: ^10.2.1
+  package_info_plus: ^10.2.2
   permission_handler: ^13.0.2
   universal_html: ^2.3.0
   dio: ^5.11.1
