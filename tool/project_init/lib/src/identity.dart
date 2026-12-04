@@ -141,6 +141,27 @@ class IdentityValidator {
     return null;
   }
 
+  /// The optional project board (issue tracker) URL, for example a Jira,
+  /// Linear or GitHub Projects board. It is written into the pull request
+  /// template as `<url>`, so it must be a plain http(s) URL.
+  String? board(String value) {
+    if (value.isEmpty) {
+      return 'The board URL is required when --board is given.';
+    }
+    if (value.length > 500) return 'The board URL is too long.';
+    if (value.contains(RegExp(r'[\s<>]'))) {
+      return 'The board URL must not contain spaces, "<" or ">".';
+    }
+    final uri = Uri.tryParse(value);
+    if (uri == null ||
+        !(uri.scheme == 'https' || uri.scheme == 'http') ||
+        uri.host.isEmpty) {
+      return 'The board URL must be an http(s) URL, for example '
+          '"https://company.atlassian.net/jira/software/projects/ABC/boards/1".';
+    }
+    return null;
+  }
+
   String? _dotted(String value, String label) {
     if (value.isEmpty) return 'The $label is required.';
     if (value.length > 155) return 'The $label is too long.';

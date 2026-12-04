@@ -24,11 +24,13 @@ class InitResult {
     required this.files,
     required this.previous,
     required this.identity,
+    this.board,
   });
 
   final List<PlannedFile> files;
   final ProjectIdentity previous;
   final ProjectIdentity identity;
+  final String? board;
 }
 
 /// Turns a Flutter Base checkout at [root] into a project.
@@ -98,8 +100,9 @@ class ProjectInitializer {
     return names;
   }
 
-  /// Validates [target], computes the plan and, unless [dryRun], applies it.
-  InitResult run(ProjectIdentity target, {bool dryRun = false}) {
+  /// Validates [target] (and [board], when given), computes the plan and,
+  /// unless [dryRun], applies it.
+  InitResult run(ProjectIdentity target, {String? board, bool dryRun = false}) {
     final state = readState();
     if (state.state == RepositoryState.initialized) {
       throw InitException(
@@ -112,7 +115,11 @@ class ProjectInitializer {
       );
     }
 
-    final errors = validator().validate(target);
+    final validator = this.validator();
+    final errors = [
+      ...validator.validate(target),
+      if (board != null) ?validator.board(board),
+    ];
     if (errors.isNotEmpty) {
       throw InitException(
         'Invalid project identity:\n${errors.map((e) => '  - $e').join('\n')}',
@@ -123,12 +130,18 @@ class ProjectInitializer {
       root,
       current: state.identity,
       target: target,
+      board: board,
     ).plan();
     if (!dryRun) {
       _apply(files);
       if (formatGeneratedCode) _formatGenerated(files);
     }
-    return InitResult(files: files, previous: state.identity, identity: target);
+    return InitResult(
+      files: files,
+      previous: state.identity,
+      identity: target,
+      board: board,
+    );
   }
 
   /// Writes every planned file. If any write fails, all files are restored.

@@ -31,6 +31,33 @@ void main() {
     });
   });
 
+  group('board', () {
+    test('accepts http(s) board URLs', () {
+      for (final url in [
+        'https://company.atlassian.net/jira/software/projects/ABC/boards/1',
+        'https://linear.app/company/team/ABC/active',
+        'https://github.com/orgs/company/projects/3',
+        'http://jira.internal/board?id=1',
+      ]) {
+        expect(validator.board(url), isNull, reason: url);
+      }
+    });
+
+    test('rejects values that are not a plain http(s) URL', () {
+      for (final url in [
+        '',
+        'not a url',
+        'ftp://example.com/board',
+        'company.atlassian.net/board',
+        'https://',
+        'https://example.com/a b',
+        'https://example.com/<board>',
+      ]) {
+        expect(validator.board(url), isNotNull, reason: url);
+      }
+    });
+  });
+
   group('packageName', () {
     test('accepts valid Dart package names', () {
       for (final name in ['my_app', 'app2', 'a']) {
