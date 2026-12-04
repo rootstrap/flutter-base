@@ -1,7 +1,21 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- Permissions requested through PermissionManager (modules/common). Remove the ones
+         your app doesn't use: Google Play asks you to justify every sensitive permission. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <!-- The camera is optional, so Google Play doesn't hide the app from devices without one. -->
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <!-- Photos: Android 13+ (READ_MEDIA_IMAGES), partial access on Android 14+
+         (READ_MEDIA_VISUAL_USER_SELECTED), and Android 12 and older (READ_EXTERNAL_STORAGE). -->
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED" />
+    <uses-permission
+        android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" />
+    <!-- Notifications: required to ask for them on Android 13+. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
         android:label="${appLabel}"

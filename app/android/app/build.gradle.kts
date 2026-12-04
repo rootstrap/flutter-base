@@ -1,4 +1,3 @@
-import java.util.Base64
 import java.util.Properties
 
 plugins {
@@ -27,26 +26,29 @@ fun requiredBuildProperty(key: String): String {
     return value
 }
 
-/**
- * The values passed with --dart-define / --dart-define-from-file, decoded so native configuration can
- * use them, for example: manifestPlaceholders["mapsApiKey"] = dartDefines["MAPS_API_KEY"] ?: ""
- */
-@Suppress("unused")
-val dartDefines: Map<String, String> =
-    (project.findProperty("dart-defines") as String?)
-        ?.split(",")
-        ?.mapNotNull { entry ->
-            val pair = String(Base64.getDecoder().decode(entry), Charsets.UTF_8).split("=", limit = 2)
-            if (pair.size == 2) pair[0] to pair[1] else null
-        }?.toMap()
-        ?: emptyMap()
-
 val keystoreProperties = Properties()
 val keystorePropertiesFile = rootProject.file("key.properties")
 val releaseSigningConfigured = keystorePropertiesFile.exists()
 if (releaseSigningConfigured) {
     keystorePropertiesFile.inputStream().use { keystoreProperties.load(it) }
 }
+
+// An app bundle (.aab) is what gets uploaded to Google Play, so building one without the release
+// keys is a mistake outside CI (GitHub Actions and most CI services set CI=true). APKs still fall
+// back to the debug keys, so `flutter run --release` works without a keystore.
+val buildingReleaseBundle =
+    gradle.startParameter.taskNames.any { task ->
+        task.substringAfterLast(':').let { it.startsWith("bundle") && it.endsWith("Release") }
+    }
+if (buildingReleaseBundle && !releaseSigningConfigured && System.getenv("CI") != "true") {
+    throw GradleException(
+        "Release app bundles must be signed with the release keys: create android/key.properties " +
+            "(see docs/development/bootstrap-customization.md). Set CI=true to build one with the debug keys.",
+    )
+}
+
+val baseApplicationId = requiredBuildProperty("flutter.applicationId")
+val appName = requiredBuildProperty("flutter.appName")
 
 android {
     namespace = requiredBuildProperty("flutter.namespace")
@@ -59,7 +61,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = requiredBuildProperty("flutter.applicationId")
+        applicationId = baseApplicationId
         minSdk = requiredBuildProperty("flutter.minSdkVersion").toInt()
         targetSdk = requiredBuildProperty("flutter.targetSdkVersion").toInt()
         // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
@@ -68,8 +70,15 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-        // Added to (not replacing) the placeholders the Flutter plugin sets.
-        manifestPlaceholders["appLabel"] = requiredBuildProperty("flutter.appName")
+    }
+
+    // Same environments as the iOS schemes: `flutter run --flavor dev|qa|prod`. The Dart entrypoint
+    // is still chosen with -t (see docs/architecture/overview.md#environments-and-flavors).
+    flavorDimensions += "environment"
+    productFlavors {
+        create("dev") { dimension = "environment" }
+        create("qa") { dimension = "environment" }
+        create("prod") { dimension = "environment" }
     }
 
     signingConfigs {
@@ -93,10 +102,31 @@ android {
                 } else {
                     signingConfigs.getByName("debug")
                 }
+            // R8: removes unused code and resources from release builds.
+            isMinifyEnabled = true
+            isShrinkResources = true
         }
-        debug {
-            applicationIdSuffix = ".debug"
-        }
+    }
+}
+
+// Application ID and launcher label of each variant, matching the iOS build configurations:
+//   prod: <id> "<name>" (release, profile), <id>.debug "<name> Debug" (debug)
+//   dev:  <id>.dev / <id>.debug.dev "<name> Dev"; qa: <id>.qa / <id>.debug.qa "<name> QA"
+androidComponents {
+    onVariants { variant ->
+        val flavor = variant.flavorName ?: "prod"
+        val isDebug = variant.buildType == "debug"
+        val debugSuffix = if (isDebug) ".debug" else ""
+        val flavorSuffix = if (flavor == "prod") "" else ".$flavor"
+        variant.applicationId.set(baseApplicationId + debugSuffix + flavorSuffix)
+
+        val label =
+            when (flavor) {
+                "dev" -> "$appName Dev"
+                "qa" -> "$appName QA"
+                else -> if (isDebug) "$appName Debug" else appName
+            }
+        variant.manifestPlaceholders.put("appLabel", label)
     }
 }
 

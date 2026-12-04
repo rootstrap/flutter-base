@@ -1,0 +1,3 @@
+/* Textos de los permisos (español). Reemplázalos por el uso real de cada permiso en tu app. */
+"NSCameraUsageDescription" = "La cámara se usa para tomar fotos dentro de la app.";
+"NSPhotoLibraryUsageDescription" = "Tu fototeca se usa para elegir fotos dentro de la app.";

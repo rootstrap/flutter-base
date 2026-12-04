@@ -1,0 +1,3 @@
+/* Permission prompts (English). Replace the placeholders with what your app actually uses each permission for. */
+"NSCameraUsageDescription" = "The camera is used to take photos inside the app.";
+"NSPhotoLibraryUsageDescription" = "Your photo library is used to choose photos inside the app.";

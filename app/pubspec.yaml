@@ -67,6 +67,9 @@ dev_dependencies:
   flutter_lints: ^6.0.0
 
 flutter:
+  # Used when no --flavor is given, so `flutter run` and debug builds use the dev environment on
+  # Android and iOS. Release builds must pass `--flavor prod` (or qa) explicitly.
+  default-flavor: dev
   generate: true
   uses-material-design: true
   # Remove example assets.

@@ -75,4 +75,4 @@ jobs:
 
       - name: Build the dev flavor
         working-directory: app
-        run: flutter build apk --debug -t lib/main/env/main_dev.dart --dart-define-from-file=env/.dev
+        run: flutter build apk --debug --flavor dev -t lib/main/env/main_dev.dart --dart-define-from-file=env/.dev
