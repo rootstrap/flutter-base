@@ -86,6 +86,7 @@ app/                      Flutter application (Dart package `app` in the templat
 modules/domain/lib/       bloc/, services/, repositories/ (interfaces), models/, env/, init.dart
 modules/data/lib/         repositories/ (impls), network/, preferences/, data_sources/ (placeholders), init.dart
 modules/common/lib/       core/, devices/, analytics/, ui/, validators/, init.dart
+setup.sh                  one-command setup: FVM + pinned Flutter + Melos, init (template only), bootstrap, verify
 tool/project_init/        the initializer (bin/init.dart, lib/src/, tests that initialize a copy of this repo)
 pubspec.yaml (root)       pub workspace root (`workspace:` members) + the `melos:` scripts; one shared pubspec.lock
 .fvmrc                    pinned Flutter SDK version (FVM). CI reads it too
@@ -105,7 +106,8 @@ FVM (`fvm flutter …`) so you use the pinned SDK; the commands below say `flutt
 
 | Task | Command (from repo root unless noted) |
 |---|---|
-| Initialize a project (template only) | `melos run init` (prompts), or `dart tool/project_init/bin/init.dart --name "My App" --package-name my_app --bundle-id com.company.myapp`. Add `--dry-run` to preview. |
+| Set up (toolchain + init + bootstrap + verify) | `./setup.sh --name "My App" --bundle-id com.company.myapp [--board <issue tracker URL>]`. With no options in an initialized project: toolchain and bootstrap only. `--dry-run` previews init. |
+| Initialize a project (template only) | `melos run init` (prompts), or `dart tool/project_init/bin/init.dart --name "My App" --package-name my_app --bundle-id com.company.myapp [--board <url>]`. Add `--dry-run` to preview. |
 | Install deps for the whole workspace | `melos bootstrap` |
 | Everything CI checks | `melos run verify` (format, analyze, test) |
 | Static analysis | `melos analyze` (same as `melos run analyze`: `dart analyze . --fatal-infos` per package) |
@@ -117,14 +119,15 @@ FVM (`fvm flutter …`) so you use the pinned SDK; the commands below say `flutt
 | Run web (dev) | `melos run run:web` |
 | Check toolchain | `melos doctor` |
 | Coverage + Sonar | `python3 coverage/full_coverage.py --dry-run` (drop `--dry-run` to execute; `--ci` for non-interactive) |
-| Build Android | `cd app && flutter build apk --debug -t lib/main/env/main_dev.dart --dart-define-from-file=env/.dev` (release: `flutter build appbundle -t lib/main.dart --dart-define-from-file=<env file>`) |
-| Build iOS | `cd app && flutter build ios --simulator --debug -t lib/main/env/main_dev.dart --dart-define-from-file=env/.dev` (release: `flutter build ipa --release -t lib/main.dart --dart-define-from-file=<env file>`) |
+| Build Android | `cd app && flutter build apk --debug -t lib/main/env/main_dev.dart --dart-define-from-file=env/.dev` (release: `flutter build appbundle --flavor prod -t lib/main.dart --dart-define-from-file=<env file>`) |
+| Build iOS | `cd app && flutter build ios --simulator --debug -t lib/main/env/main_dev.dart --dart-define-from-file=env/.dev` (release: `flutter build ipa --release --flavor prod -t lib/main.dart --dart-define-from-file=<env file>`) |
 
 `analyze`, `format` and `test` are root scripts that shadow Melos's built-in commands of the same name, so
 `melos analyze` and `melos run analyze` run the same thing. Don't make such a script call the built-in: it recurses.
 
-Flavors: iOS has `Dev`/`QA`/`Runner` schemes (`--flavor dev|qa` works on iOS). Android has **no**
-`productFlavors`, so select the environment with `-t <entrypoint>` only. Details are in overview.md.
+Flavors: `dev`, `qa` and `prod` on both platforms (Android `productFlavors`, iOS `Dev`/`QA`/`Prod` schemes).
+`default-flavor: dev` (app pubspec) applies when `--flavor` is omitted, so release builds must pass `--flavor prod`.
+Always pass the matching `-t <entrypoint>` too: Android can't pick it from the flavor. Details are in overview.md.
 
 ## Rules for changing this repository
 

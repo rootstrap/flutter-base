@@ -36,11 +36,19 @@ class PlannedFile {
 /// touching the file system. The result is only written if the whole plan
 /// could be computed.
 class InitPlanner {
-  InitPlanner(this.root, {required this.current, required this.target});
+  InitPlanner(
+    this.root, {
+    required this.current,
+    required this.target,
+    this.board,
+  });
 
   final Directory root;
   final ProjectIdentity current;
   final ProjectIdentity target;
+
+  /// Optional project board URL, linked from the pull request template.
+  final String? board;
 
   final _changes = <String, PlannedFile>{};
 
@@ -60,6 +68,7 @@ class InitPlanner {
     _web();
     _localizations();
     _sonar();
+    _pullRequestTemplate();
     _stateFile();
     return _changes.values.toList();
   }
@@ -301,12 +310,29 @@ class InitPlanner {
     });
   }
 
+  /// Points the "Issue" section of the pull request template at the board.
+  void _pullRequestTemplate() {
+    final board = this.board;
+    if (board == null) return;
+    const template = '.github/pull_request_template.md';
+    _edit(
+      template,
+      (content) => _replaceExact(
+        template,
+        content,
+        '[LINK TO JIRA/GITHUB ISSUE]',
+        '[LINK TO THE TICKET] (board: <$board>)',
+      ),
+    );
+  }
+
   void _stateFile() {
     _changes[stateFileName] = PlannedFile(
       path: stateFileName,
       content: ProjectState(
         state: RepositoryState.initialized,
         identity: target,
+        board: board,
       ).encode(),
     );
   }

@@ -69,6 +69,12 @@ sdks:
         final state = ProjectState.read(copy);
         expect(state.state, RepositoryState.initialized);
         expect(state.identity.toJson(), target.toJson());
+        // Without --board the pull request template is left alone.
+        expect(state.board, isNull);
+        expect(
+          read('.github/pull_request_template.md'),
+          contains('[LINK TO JIRA/GITHUB ISSUE]'),
+        );
 
         expect(read('pubspec.yaml'), startsWith('name: joes_cafe_workspace\n'));
         expect(read('app/pubspec.yaml'), startsWith('name: joes_cafe\n'));
@@ -161,6 +167,37 @@ sdks:
             reason: file.path,
           );
         }
+      });
+
+      test('links the project board from the pull request template', () {
+        const board = 'https://example.atlassian.net/jira/boards/7';
+        ProjectInitializer(
+          copy,
+          formatGeneratedCode: false,
+        ).run(target, board: board);
+
+        expect(ProjectState.read(copy).board, board);
+        final template = read('.github/pull_request_template.md');
+        expect(template, contains('[LINK TO THE TICKET] (board: <$board>)'));
+        expect(template, isNot(contains('[LINK TO JIRA/GITHUB ISSUE]')));
+      });
+
+      test('rejects an invalid board URL and writes nothing', () {
+        final before = _snapshot(copy);
+        expect(
+          () => ProjectInitializer(
+            copy,
+            formatGeneratedCode: false,
+          ).run(target, board: 'not a url'),
+          throwsA(
+            isA<InitException>().having(
+              (e) => e.message,
+              'message',
+              contains('board URL'),
+            ),
+          ),
+        );
+        expect(_snapshot(copy), before);
       });
 
       test('refuses to run twice and leaves the project untouched', () {

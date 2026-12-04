@@ -48,6 +48,31 @@ both states. Only project-specific automation is off.
 
 ## Initialize a project
 
+The quickest way is `setup.sh` at the repository root. It installs the toolchain, runs the initializer with the
+values you pass, then resolves the workspace and runs the CI checks:
+
+```bash
+./setup.sh --name "My App" --bundle-id com.company.myapp \
+  --board https://company.atlassian.net/jira/software/projects/ABC/boards/1
+```
+
+In order, it:
+
+1. Reads the Flutter version from `.fvmrc` and runs `fvm install` and `fvm use` for it. If FVM or Melos is missing, it
+   installs them with `dart pub global activate`, reusing the pinned SDK when FVM already downloaded it, so no global
+   Dart is needed then. `fvm use` rewrites `.vscode/settings.json`; the script keeps the committed version.
+2. Derives `--package-name` from `--name` when it isn't given (`"My App"` → `my_app`), the same suggestion the
+   interactive init makes, and calls `dart tool/project_init/bin/init.dart` with every option it received. Without
+   `--name` and `--bundle-id`, init prompts for them in a terminal; without a terminal the script fails.
+3. Stops there with `--dry-run`. Otherwise it runs `melos bootstrap` and `melos run verify` (skip the last one with
+   `--skip-verify`) and prints the manual steps.
+
+In an initialized project, `./setup.sh` with no options skips step 2: it is how a teammate sets up a new clone.
+Identity options are refused there, because init runs only once. The script needs bash (macOS ships bash 3.2, which
+works) and runs on macOS and Linux; on Windows, run the steps below by hand.
+
+The same steps by hand:
+
 ```bash
 git clone <your new repository> && cd <your new repository>
 dart pub global activate fvm && fvm install      # Flutter 3.50.1 from .fvmrc
@@ -65,7 +90,8 @@ call the script directly:
 dart tool/project_init/bin/init.dart \
   --name "My App" \
   --package-name my_app \
-  --bundle-id com.company.myapp
+  --bundle-id com.company.myapp \
+  --board https://company.atlassian.net/jira/software/projects/ABC/boards/1
 ```
 
 Use the direct `dart` form whenever a value contains spaces: `melos run init -- --name "My App"` does **not** work,
@@ -81,6 +107,7 @@ because Melos re-splits forwarded arguments on spaces. The initializer uses only
 | `--bundle-id` | yes, unless both platform IDs are given | Android `applicationId` + namespace and iOS bundle ID | At least two dot-separated segments. It must also satisfy the Android rules unless `--android-application-id` is given. |
 | `--android-application-id` | no | Android ID when it must differ (for example, iOS uses `-`) | Segments start with a letter, contain only letters, digits and `_`, and aren't Java/Kotlin keywords. It is also the namespace and the Kotlin package. |
 | `--ios-bundle-id` | no | iOS ID when it must differ | Segments contain only letters, digits and `-`. |
+| `--board` | no | Project board (issue tracker) URL: Jira, Linear, GitHub Projects... Linked from the pull request template's "Issue" section and recorded in `flutter_base.json` | An `http` or `https` URL with a host, at most 500 characters, with no spaces, `<` or `>`. The interactive flow asks for it after the required values; Enter skips it. |
 | `--dry-run` | no | Validate and list the changes without writing | |
 
 Exit codes: `0` success, `1` invalid input or error, `2` usage error, `3` already initialized.
@@ -98,7 +125,7 @@ Exit codes: `0` success, `1` invalid input or error, `2` usage error, `3` alread
 
 | Area | File(s) | Change |
 |---|---|---|
-| State | `flutter_base.json` | `state` → `initialized`, and `identity` → the new values |
+| State | `flutter_base.json` | `state` → `initialized`, `identity` → the new values, and `board` when `--board` is given |
 | Workspace | `pubspec.yaml` | `name: <package>_workspace` |
 | Dart package | `app/pubspec.yaml`, `app/lib/**`, `app/test/**` | `name: <package>`, and every `package:app/` import |
 | Android | `app/android/build.properties` | `flutter.applicationId`, `flutter.namespace`, `flutter.appName` (the launcher label, via a manifest placeholder) |
@@ -107,17 +134,16 @@ Exit codes: `0` success, `1` invalid input or error, `2` usage error, `3` alread
 | Web | `app/web/index.html`, `app/web/manifest.json` | Title and app names |
 | Localization | `intl_*.arb`, `locale/generated/**` | `appName` in the .arb files and in the gen-l10n output (`l10n.dart`, `l10n_<locale>.dart`), written with gen-l10n's escaping |
 | SonarQube | `sonar-project.properties` | `sonar.projectKey=<package>`, `sonar.projectName=<name>` |
+| Pull requests | `.github/pull_request_template.md` | Only with `--board`: the "Issue" placeholder becomes `[LINK TO THE TICKET] (board: <url>)` |
 
-iOS configurations derive from `AppIdentity.xcconfig`:
+Every flavor derives its ID and name from the identity, the same way on both platforms (iOS from
+`AppIdentity.xcconfig`, Android from `build.properties` in `app/build.gradle.kts`):
 
-| Configuration | Bundle ID | Display name |
-|---|---|---|
-| Release / Profile (`Runner` scheme) | `<id>` | `<name>` |
-| Debug (`Runner` scheme) | `<id>.debug` | `<name> Debug <version>` |
-| Release/Profile dev, Debug dev (`Dev` scheme) | `<id>.dev`, `<id>.debug.dev` | `<name> Dev` |
-| Release/Profile qa, Debug qa (`QA` scheme) | `<id>.qa`, `<id>.debug.qa` | `<name> QA`, `<name> QA <version>` |
-
-Android debug builds add `.debug` to the application ID. Android has no product flavors.
+| Flavor | Release / Profile | Debug | App name |
+|---|---|---|---|
+| `prod` (iOS `Prod` and `Runner` schemes) | `<id>` | `<id>.debug` | `<name>`, `<name> Debug` in debug builds |
+| `dev` (default) | `<id>.dev` | `<id>.debug.dev` | `<name> Dev` |
+| `qa` | `<id>.qa` | `<id>.debug.qa` | `<name> QA` |
 
 What the initializer deliberately does **not** rename: the shared modules (`common`, `data`, `domain`), their
 package names and imports, the `Runner` target and schemes, folder names (`app/`, `modules/`), and the
@@ -131,7 +157,7 @@ These need values the initializer cannot know, and it never invents them:
   `env/.<flavor>`). Everything in `app/env/` is bundled into the app. See
   [overview.md § Environments](../architecture/overview.md#environments-and-flavors).
 - **Android release signing:** `app/android/key.properties` (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`).
-  Without it, release builds are signed with the debug key.
+  Without it, release app bundles fail to build outside CI, and release APKs are signed with the debug key.
 - **iOS signing:** the development team and provisioning, in Xcode.
 - **Firebase** (optional): uncomment `Firebase.initializeApp` in the entrypoints and add the platform config files.
 - **SonarQube:** the repository secrets `SONAR_TOKEN` and `SONAR_URL`. `SSH_PRIVATE_KEY` is only needed for git
@@ -146,12 +172,13 @@ jq -r .state flutter_base.json                    # initialized
 melos bootstrap && melos run verify               # format, analyze, test
 cd app
 flutter build apk --debug -t lib/main/env/main_dev.dart --dart-define-from-file=env/.dev
-"$ANDROID_HOME"/build-tools/<version>/aapt2 dump badging build/app/outputs/flutter-apk/app-debug.apk | head -3
+"$ANDROID_HOME"/build-tools/<version>/aapt2 dump badging build/app/outputs/flutter-apk/app-dev-debug.apk | head -3
 flutter build ios --simulator --debug -t lib/main/env/main_dev.dart --dart-define-from-file=env/.dev
 /usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' build/ios/iphonesimulator/Runner.app/Info.plist
 ```
 
-The APK should report `<android id>.debug` and your app name, and the simulator build `<ios id>.debug`.
+Both builds use the default `dev` flavor: the APK should report `<android id>.debug.dev` and `<name> Dev`, and
+the simulator build `<ios id>.debug.dev`.
 
 ## Toolchain requirements
 

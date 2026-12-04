@@ -2,7 +2,8 @@
 //
 //   melos run init                       # interactive
 //   dart tool/project_init/bin/init.dart --name "My App" \
-//     --package-name my_app --bundle-id com.company.myapp
+//     --package-name my_app --bundle-id com.company.myapp \
+//     --board https://company.atlassian.net/jira/software/projects/ABC/boards/1
 //
 // Uses only dart: libraries and relative imports so it runs in a fresh clone,
 // before `melos bootstrap` has resolved any packages.
@@ -28,6 +29,11 @@ Optional:
   --android-application-id  Android application ID, when it must differ from
                             --bundle-id (Android IDs cannot contain "-").
   --ios-bundle-id           iOS bundle identifier, when it must differ.
+  --board                   Project board (issue tracker) URL, e.g. a Jira,
+                            Linear or GitHub Projects board. Linked from the
+                            pull request template and recorded in
+                            flutter_base.json. Prompted (Enter skips) only
+                            when other values are prompted.
   --dry-run                 Validate and list the changes without writing.
   -h, --help                Show this help.
 
@@ -44,6 +50,7 @@ const _valueOptions = {
   'bundle-id',
   'android-application-id',
   'ios-bundle-id',
+  'board',
 };
 
 Future<void> main(List<String> arguments) async {
@@ -140,8 +147,25 @@ Future<int> _run(List<String> arguments) async {
       iosBundleId: iosId,
     );
 
+    // Optional: asked only in the interactive flow, so passing every required
+    // option on the command line never stops at a prompt.
+    var board = options['board'];
+    if (board == null && prompted.isNotEmpty) {
+      while (true) {
+        stdout.write('Project board URL (optional, Enter to skip): ');
+        final input = stdin.readLineSync()?.trim() ?? '';
+        if (input.isEmpty) break;
+        final error = validator.board(input);
+        if (error == null) {
+          board = input;
+          break;
+        }
+        stdout.writeln('  $error');
+      }
+    }
+
     final dryRun = flags.contains('dry-run');
-    final preview = initializer.run(target, dryRun: true);
+    final preview = initializer.run(target, board: board, dryRun: true);
     _printPlan(preview, root);
     if (dryRun) {
       stdout.writeln('\nDry run: nothing was written.');
@@ -152,7 +176,7 @@ Future<int> _run(List<String> arguments) async {
       return 1;
     }
 
-    initializer.run(target);
+    initializer.run(target, board: board);
     _printNextSteps(target);
     return 0;
   } on InitException catch (e) {
@@ -245,6 +269,7 @@ void _printPlan(InitResult result, Directory root) {
     ..writeln(
       '  iOS bundle identifier ${from.iosBundleId}  ->  ${to.iosBundleId}',
     )
+    ..writeln('  Project board         ${result.board ?? '(none)'}')
     ..writeln('\nFiles (${result.files.length}):');
   for (final file in result.files) {
     stdout.writeln(

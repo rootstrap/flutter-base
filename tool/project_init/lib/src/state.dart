@@ -25,10 +25,13 @@ enum RepositoryState {
 /// Contents of [stateFileName]: the repository state plus the identity that
 /// is currently written into the repository.
 class ProjectState {
-  const ProjectState({required this.state, required this.identity});
+  const ProjectState({required this.state, required this.identity, this.board});
 
   final RepositoryState state;
   final ProjectIdentity identity;
+
+  /// The project board (issue tracker) URL given at initialization, if any.
+  final String? board;
 
   static File file(Directory root) =>
       File('${root.path}${Platform.pathSeparator}$stateFileName');
@@ -50,9 +53,16 @@ class ProjectState {
     if (identity is! Map<String, Object?>) {
       throw const FormatException('Missing "identity" in $stateFileName.');
     }
+    final board = json['board'];
+    if (board != null && board is! String) {
+      throw const FormatException(
+        '"board" in $stateFileName must be a string.',
+      );
+    }
     return ProjectState(
       state: RepositoryState.parse(json['state']),
       identity: ProjectIdentity.fromJson(identity),
+      board: board as String?,
     );
   }
 
@@ -61,6 +71,7 @@ class ProjectState {
       r'$comment': _comment,
       'state': state.name,
       'identity': identity.toJson(),
+      if (board != null) 'board': board,
     };
     return '${const JsonEncoder.withIndent('  ').convert(json)}\n';
   }

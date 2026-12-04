@@ -21,53 +21,66 @@ class DebugBanner extends StatelessWidget {
     return Material(
       child: Column(
         children: [
+          // The background extends behind the status bar; the controls stay
+          // below it, inside the safe area.
           Container(
             color: colorScheme.error.withAlpha(120),
-            child: Row(
-              children: [
-                Icon(Icons.bug_report, color: colorScheme.onError),
-                const Gap(Dimen.spacingS),
-                Text(
-                  S.of(context).debugModeLabel,
-                  style: textTheme.bodyLarge?.copyWith(
-                    color: colorScheme.onError,
+            child: SafeArea(
+              bottom: false,
+              child: Row(
+                children: [
+                  Icon(Icons.bug_report, color: colorScheme.onError),
+                  const Gap(Dimen.spacingS),
+                  Text(
+                    S.of(context).debugModeLabel,
+                    style: textTheme.bodyLarge?.copyWith(
+                      color: colorScheme.onError,
+                    ),
                   ),
-                ),
-                const Spacer(),
-                BlocBuilder<AppCubit, AppState>(
-                  builder: (context, state) {
-                    return DropdownButton<AppLang>(
-                      value: state.appLang,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: Dimen.spacingS,
-                      ),
-                      underline: Container(),
-                      icon: Icon(Icons.language, color: colorScheme.onError),
-                      onChanged: (AppLang? newLang) {
-                        if (newLang != null) {
-                          context.read<AppCubit>().updateAppLang(newLang);
-                        }
-                      },
-                      items: AppLang.values.map((AppLang lang) {
-                        return DropdownMenuItem<AppLang>(
-                          value: lang,
-                          child: Text(lang.name.toUpperCase()),
-                        );
-                      }).toList(),
-                    );
-                  },
-                ),
-                const Gap(Dimen.spacingS),
-                const AppThemeSwitch(),
-                const Gap(Dimen.spacingS),
-                TextButton(
-                  onPressed: () => resetApp(context),
-                  child: Text(S.of(context).debugModeResetApp),
-                ),
-              ],
+                  const Spacer(),
+                  BlocBuilder<AppCubit, AppState>(
+                    builder: (context, state) {
+                      return DropdownButton<AppLang>(
+                        value: state.appLang,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: Dimen.spacingS,
+                        ),
+                        underline: Container(),
+                        icon: Icon(Icons.language, color: colorScheme.onError),
+                        onChanged: (AppLang? newLang) {
+                          if (newLang != null) {
+                            context.read<AppCubit>().updateAppLang(newLang);
+                          }
+                        },
+                        items: AppLang.values.map((AppLang lang) {
+                          return DropdownMenuItem<AppLang>(
+                            value: lang,
+                            child: Text(lang.name.toUpperCase()),
+                          );
+                        }).toList(),
+                      );
+                    },
+                  ),
+                  const Gap(Dimen.spacingS),
+                  const AppThemeSwitch(),
+                  const Gap(Dimen.spacingS),
+                  TextButton(
+                    onPressed: () => resetApp(context),
+                    child: Text(S.of(context).debugModeResetApp),
+                  ),
+                ],
+              ),
             ),
           ),
-          Expanded(child: child),
+          // The banner already consumes the top inset, so the page below must
+          // not add it again (its Scaffold/SafeArea would leave a gap).
+          Expanded(
+            child: MediaQuery.removePadding(
+              context: context,
+              removeTop: true,
+              child: child,
+            ),
+          ),
         ],
       ),
     );

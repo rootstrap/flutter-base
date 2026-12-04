@@ -1,0 +1,8 @@
+// prod flavor (Debug prod / Release prod / Profile prod), selected with `--flavor prod`.
+// Builds the same app as the default Runner scheme. Project identity comes from
+// Flutter/AppIdentity.xcconfig.
+#include "Flutter/Generated.xcconfig"
+#include "Flutter/AppIdentity.xcconfig"
+
+FLUTTER_TARGET=lib/main.dart
+FLUTTER_APP_NAME=$(APP_DISPLAY_NAME)
