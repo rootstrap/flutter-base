@@ -1,6 +1,6 @@
 import 'package:app/main/init.dart';
 import 'package:domain/repositories/common_repository.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:common/devices/platform/abstract/platform_info.dart';
 import 'package:app/presentation/resources/locale/generated/l10n.dart';
 import 'package:app/presentation/resources/resources.dart';

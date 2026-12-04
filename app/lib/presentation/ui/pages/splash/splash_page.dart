@@ -1,6 +1,6 @@
 import 'package:app/main/init.dart';
 import 'package:domain/bloc/auth/auth_cubit.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class SplashPage extends StatefulWidget {
   final bool instant;

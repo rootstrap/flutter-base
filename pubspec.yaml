@@ -5,8 +5,8 @@ publish_to: "none"
 version: 0.0.1+1
 
 environment:
-  sdk: ^3.13.0
-  flutter: ">=3.47.0"
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
 
 workspace:
   - app
@@ -16,7 +16,13 @@ workspace:
   - tool/project_init
 
 dev_dependencies:
-  melos: ^8.9.0
+  melos: ^8.10.2
+  # Melos launches its nested commands through cli_launcher. Versions before
+  # 0.3.4+1 cannot find Melos on Dart 3.14+, where `dart run` points
+  # Platform.script at the package source, so every exec script fails.
+  # Melos itself still allows 0.3.4, and pubspec.lock is not committed, so
+  # this floor keeps existing checkouts from resolving the broken version.
+  cli_launcher: ^0.3.4+1
 
 melos:
   # FVM links the SDK pinned in .fvmrc here. CI sets MELOS_SDK_PATH=auto to use
@@ -81,9 +87,9 @@ melos:
 
     gen:l10n:
       description: Regenerate the localization code from the .arb files.
-      exec: dart run intl_utils:generate && dart format lib/presentation/resources/locale/generated
+      exec: flutter gen-l10n
       packageFilters:
-        fileExists: lib/presentation/resources/locale/intl_en.arb
+        fileExists: l10n.yaml
 
     pub:runner:
       description: Run build_runner in the packages that depend on it.

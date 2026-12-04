@@ -78,7 +78,7 @@ requirement
 - **Render state**: `BlocBuilder<ProductsCubit, Resource<List<Product>>>` and branch on `RLoading` / `RError` / `RSuccess`.
   Use `FailureWidget(failure: state.exception as Failure?, onRetry: …)` for errors, `PrimaryButton(isLoading: …)` for
   submits, and `FormValidator` for inputs.
-- **Strings**: add keys to **both** `intl_en.arb` and `intl_es.arb`, then run `cd app && dart run intl_utils:generate` and use `S.of(context).key`.
+- **Strings**: add keys to **both** `intl_en.arb` and `intl_es.arb`, then run `melos run gen:l10n` (`flutter gen-l10n`; `flutter pub get` also regenerates) and use `S.of(context).key`.
 - **Styling**: `Dimen.*` for spacing and sizes, `Theme.of(context).textTheme/colorScheme` or `context.colors`. Don't hardcode values.
 - **Analytics (optional)**: extend `TrackedPage` only after `AnalyticsClient` is registered and `routeObserver` is added
   to GoRouter's `observers` (known-issues #4).

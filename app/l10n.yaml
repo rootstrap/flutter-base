@@ -1,0 +1,14 @@
+# Flutter's built-in localization generator (flutter gen-l10n). Regenerate
+# with `melos run gen:l10n` after editing the .arb files; never edit the
+# generated output by hand. The class name (S) and the output file
+# (generated/l10n.dart) are kept from the former intl_utils setup, so call
+# sites use `S.of(context)` and import `.../locale/generated/l10n.dart`.
+arb-dir: lib/presentation/resources/locale
+template-arb-file: intl_en.arb
+output-dir: lib/presentation/resources/locale/generated
+output-localization-file: l10n.dart
+output-class: S
+nullable-getter: false
+# Format the output like `dart format`, so builds that regenerate it (pub get
+# runs gen-l10n because pubspec.yaml sets `generate: true`) leave no diff.
+format: true

@@ -231,8 +231,8 @@ class InitPlanner {
   // --- Localization ----------------------------------------------------------
 
   /// Updates the `appName` string in the .arb sources and in the generated
-  /// intl_utils output, using the same escaping intl_utils produces, so the
-  /// generated code stays consistent without running the generator.
+  /// `flutter gen-l10n` output, using the same escaping gen-l10n produces, so
+  /// the generated code stays consistent without running the generator.
   void _localizations() {
     const locale = '$_appDir/lib/presentation/resources/locale';
     for (final arb in _files(
@@ -250,36 +250,33 @@ class InitPlanner {
       );
     }
 
-    for (final messages
-        in _files('$locale/generated/intl', recursive: false).where(
-          (f) => f.contains('messages_') && !f.endsWith('messages_all.dart'),
-        )) {
+    // One implementation per locale: l10n_en.dart, l10n_es.dart, ...
+    for (final messages in _files(
+      '$locale/generated',
+      recursive: false,
+    ).where((f) => RegExp(r'/l10n_[A-Za-z_]+\.dart$').hasMatch(f))) {
       _edit(
         messages,
         (content) => _replaceExact(
           messages,
           content,
-          '"appName": MessageLookupByLibrary.simpleMessage("${_dartString(current.displayName)}"),',
-          '"appName": MessageLookupByLibrary.simpleMessage("${_dartString(target.displayName)}"),',
+          "String get appName => '${_dartString(current.displayName)}';",
+          "String get appName => '${_dartString(target.displayName)}';",
         ),
       );
     }
 
+    // The abstract class documents the template locale's value.
     const l10n = '$locale/generated/l10n.dart';
-    _edit(l10n, (content) {
-      final result = _replaceExact(
+    _edit(
+      l10n,
+      (content) => _replaceExact(
         l10n,
         content,
-        '/// `${current.displayName}`\n  String get appName',
-        '/// `${target.displayName}`\n  String get appName',
-      );
-      return _replaceExact(
-        l10n,
-        result,
-        "Intl.message('${_dartString(current.displayName)}', name: 'appName'",
-        "Intl.message('${_dartString(target.displayName)}', name: 'appName'",
-      );
-    });
+        "/// **'${_dartString(current.displayName)}'**\n  String get appName;",
+        "/// **'${_dartString(target.displayName)}'**\n  String get appName;",
+      ),
+    );
   }
 
   // --- Project-only automation ---------------------------------------------
@@ -391,7 +388,7 @@ class InitPlanner {
   static String _html(String value) =>
       const HtmlEscape(HtmlEscapeMode.unknown).convert(value);
 
-  /// Escapes a value the way intl_utils writes it inside a Dart string literal.
+  /// Escapes a value the way gen-l10n writes it inside a Dart string literal.
   static String _dartString(String value) =>
       value.replaceAll("'", r"\'").replaceAll('"', r'\"');
 }

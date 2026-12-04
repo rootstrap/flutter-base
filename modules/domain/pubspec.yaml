@@ -6,17 +6,17 @@ publish_to: none
 resolution: workspace
 
 environment:
-  sdk: ^3.13.0
-  flutter: ">=3.47.0"
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
 
 dependencies:
   flutter:
     sdk: flutter
   async: ^2.13.1
-  flutter_bloc: ^9.1.1
+  flutter_bloc: ^9.1.2
   get_it: ^9.3.0
   equatable: ^3.0.0
-  flutter_dotenv: ^6.0.1
+  flutter_dotenv: ^6.0.2
   flutter_localizations:
     sdk: flutter
   common:

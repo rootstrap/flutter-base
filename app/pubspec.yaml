@@ -20,27 +20,26 @@ publish_to: "none" # Remove this line if you wish to publish to pub.dev
 version: 1.0.0+1
 
 environment:
-  sdk: ^3.13.0
-  flutter: ">=3.47.0"
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
 
 dependencies:
   flutter:
     sdk: flutter
-  flutter_svg: ^2.3.0
-  shared_preferences: ^2.5.5
+  flutter_svg: ^2.5.1
+  shared_preferences: ^2.5.6
   intl: ^0.20.3
-  intl_utils: ^2.8.16
-  cupertino_icons: ^1.0.9
+  cupertino_icons: ^2.0.0
   dio: ^5.11.1
   async: ^2.13.1
-  flutter_bloc: ^9.1.1
+  flutter_bloc: ^9.1.2
   get_it: ^9.3.0
-  package_info_plus: ^10.2.1
+  package_info_plus: ^10.2.2
   permission_handler: ^13.0.2
   universal_html: ^2.3.0
-  go_router: ^18.0.1
+  go_router: ^18.1.5
   equatable: ^3.0.0
-  firebase_core: ^4.15.0
+  firebase_core: ^5.2.0
   flutter_localizations:
     sdk: flutter
   domain:
@@ -50,26 +49,22 @@ dependencies:
   data:
     path: ../modules/data
 
-  flutter_dotenv: ^6.0.1
+  flutter_dotenv: ^6.0.2
   flutter_web_plugins:
     sdk: flutter
-  app_links: ^7.2.1
-  gap: ^3.0.1
+  app_links: ^7.2.2
+  gap: ^3.1.0
+  material_ui: ^1.12.0
+  cupertino_ui: ^1.1.7
 
 dev_dependencies:
-  bloc_test: ^10.0.0
-  build_runner: ^2.16.1
-  flutter_gen: ^5.15.0
+  bloc_test: ^10.0.1
+  build_runner: ^2.17.1
+  flutter_gen: ^5.15.1
   flutter_test:
     sdk: flutter
   mocktail: ^1.0.5
   flutter_lints: ^6.0.0
-
-flutter_intl:
-  enabled: true # Required. Must be set to true to activate the package. Default: false
-  main_locale: en # Optional. Sets the main locale used for generating localization files. Provided value should consist of language code and optional script and country codes separated with underscore (e.g. 'en', 'en_GB', 'zh_Hans', 'zh_Hans_CN'). Default: en
-  arb_dir: lib/presentation/resources/locale # Optional. Sets the directory of your ARB resource files. Provided value should be a valid path on your system. Default: lib/l10n
-  output_dir: lib/presentation/resources/locale/generated # Optional. Sets the directory of generated localization files. Provided value should be a valid path on your system. Default: lib/generated
 
 flutter:
   generate: true

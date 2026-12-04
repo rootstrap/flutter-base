@@ -90,7 +90,7 @@ wrapper or a chat feature). Most features should **not** become modules. They go
 1. `cd modules && flutter create --template=package <name>`. The existing modules were generated this way and
    still carry the template README and CHANGELOG. Replace those.
 2. In `modules/<name>/pubspec.yaml`: set `publish_to: none` and `resolution: workspace`, match the environment
-   constraints of the other members (`sdk: ^3.13.0`, `flutter: ">=3.47.0"`), and add only the workspace
+   constraints of the other members (`sdk: ^3.14.0`, `flutter: ">=3.50.0"`), and add only the workspace
    dependencies its layer allows (usually `common`, and `domain` if it implements domain interfaces).
 3. Add `modules/<name>` to the `workspace:` list in the root `pubspec.yaml`. Without it, `resolution: workspace` fails.
 4. Copy `analysis_options.yaml` from a sibling module (`include: package:flutter_lints/flutter.yaml`) and add

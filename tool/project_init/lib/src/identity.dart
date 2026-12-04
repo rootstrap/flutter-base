@@ -83,6 +83,12 @@ class IdentityValidator {
     if (value.startsWith('@') || value.startsWith('?')) {
       return 'The app name must not start with "@" or "?".';
     }
+    // The name is the `appName` message in the .arb files, where braces are
+    // ICU placeholder syntax: gen-l10n would turn `appName` into a method and
+    // break every `S.of(context).appName` call.
+    if (value.contains('{') || value.contains('}')) {
+      return 'The app name must not contain "{" or "}".';
+    }
     return null;
   }
 

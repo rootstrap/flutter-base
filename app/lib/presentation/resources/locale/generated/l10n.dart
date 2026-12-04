@@ -1,449 +1,396 @@
-// GENERATED CODE - DO NOT MODIFY BY HAND
-import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
+import 'dart:async';
 
-import 'intl/messages_all.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
 
-// **************************************************************************
-// Generator: Flutter Intl IDE plugin
-// Made by Localizely
-// **************************************************************************
+import 'l10n_en.dart';
+import 'l10n_es.dart';
 
-// ignore_for_file: non_constant_identifier_names, lines_longer_than_80_chars
-// ignore_for_file: join_return_with_assignment, prefer_final_in_for_each
-// ignore_for_file: avoid_redundant_argument_values, avoid_escaping_inner_quotes
+// ignore_for_file: type=lint
 
-class S {
-  S();
+/// Callers can lookup localized strings with an instance of S
+/// returned by `S.of(context)`.
+///
+/// Applications need to include `S.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'generated/l10n.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: S.localizationsDelegates,
+///   supportedLocales: S.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the S.supportedLocales
+/// property.
+abstract class S {
+  S(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
-  static S? _current;
-
-  static S get current {
-    assert(
-      _current != null,
-      'No instance of S was loaded. Try to initialize the S delegate before accessing S.current.',
-    );
-    return _current!;
-  }
-
-  static const AppLocalizationDelegate delegate = AppLocalizationDelegate();
-
-  static Future<S> load(Locale locale) {
-    final name = (locale.countryCode?.isEmpty ?? false)
-        ? locale.languageCode
-        : locale.toString();
-    final localeName = Intl.canonicalizedLocale(name);
-    return initializeMessages(localeName).then((_) {
-      Intl.defaultLocale = localeName;
-      final instance = S();
-      S._current = instance;
-
-      return instance;
-    });
-  }
+  final String localeName;
 
   static S of(BuildContext context) {
-    final instance = S.maybeOf(context);
-    assert(
-      instance != null,
-      'No instance of S present in the widget tree. Did you add S.delegate in localizationsDelegates?',
-    );
-    return instance!;
+    return Localizations.of<S>(context, S)!;
   }
 
-  static S? maybeOf(BuildContext context) {
-    return Localizations.of<S>(context, S);
-  }
+  static const LocalizationsDelegate<S> delegate = _SDelegate();
 
-  /// `RS Base`
-  String get appName {
-    return Intl.message('RS Base', name: 'appName', desc: '', args: []);
-  }
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
 
-  /// `This website uses cookies`
-  String get cookiesTitle {
-    return Intl.message(
-      'This website uses cookies',
-      name: 'cookiesTitle',
-      desc: '',
-      args: [],
-    );
-  }
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('es'),
+  ];
 
-  /// `Accept`
-  String get cookiesAcceptCTA {
-    return Intl.message('Accept', name: 'cookiesAcceptCTA', desc: '', args: []);
-  }
+  /// No description provided for @appName.
+  ///
+  /// In en, this message translates to:
+  /// **'RS Base'**
+  String get appName;
 
-  /// `We use cookies to personalise content and ads, to provide social media features and to analyse our traffic. We also share information about your use of our site with our social media, advertising and analytics partners who may combine it with other information that you’ve provided to them or that they’ve collected from your use of their services.`
-  String get cookiesBody {
-    return Intl.message(
-      'We use cookies to personalise content and ads, to provide social media features and to analyse our traffic. We also share information about your use of our site with our social media, advertising and analytics partners who may combine it with other information that you’ve provided to them or that they’ve collected from your use of their services.',
-      name: 'cookiesBody',
-      desc: '',
-      args: [],
-    );
-  }
+  /// No description provided for @cookiesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This website uses cookies'**
+  String get cookiesTitle;
 
-  /// `No connection`
-  String get noConnection {
-    return Intl.message(
-      'No connection',
-      name: 'noConnection',
-      desc: '',
-      args: [],
-    );
-  }
+  /// No description provided for @cookiesAcceptCTA.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get cookiesAcceptCTA;
 
-  /// `Retry`
-  String get retry {
-    return Intl.message('Retry', name: 'retry', desc: '', args: []);
-  }
+  /// No description provided for @cookiesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We use cookies to personalise content and ads, to provide social media features and to analyse our traffic. We also share information about your use of our site with our social media, advertising and analytics partners who may combine it with other information that you’ve provided to them or that they’ve collected from your use of their services.'**
+  String get cookiesBody;
 
-  /// `Please try again later, we are\nworking to fix the issue.`
-  String get pleaseTryAgainLaterWeArenworkingToFixTheIssue {
-    return Intl.message(
-      'Please try again later, we are\nworking to fix the issue.',
-      name: 'pleaseTryAgainLaterWeArenworkingToFixTheIssue',
-      desc: '',
-      args: [],
-    );
-  }
+  /// No description provided for @noConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection'**
+  String get noConnection;
 
-  /// `Sorry we didn't find any product`
-  String get sorryWeDidntFindAnyProduct {
-    return Intl.message(
-      'Sorry we didn\'t find any product',
-      name: 'sorryWeDidntFindAnyProduct',
-      desc: '',
-      args: [],
-    );
-  }
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
 
-  /// `Login`
-  String get ctaLogin {
-    return Intl.message('Login', name: 'ctaLogin', desc: '', args: []);
-  }
+  /// No description provided for @pleaseTryAgainLaterWeArenworkingToFixTheIssue.
+  ///
+  /// In en, this message translates to:
+  /// **'Please try again later, we are\nworking to fix the issue.'**
+  String get pleaseTryAgainLaterWeArenworkingToFixTheIssue;
 
-  /// `Sign Up`
-  String get ctaSignUp {
-    return Intl.message('Sign Up', name: 'ctaSignUp', desc: '', args: []);
-  }
+  /// No description provided for @sorryWeDidntFindAnyProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Sorry we didn\'t find any product'**
+  String get sorryWeDidntFindAnyProduct;
 
-  /// `Email`
-  String get labelEmail {
-    return Intl.message('Email', name: 'labelEmail', desc: '', args: []);
-  }
+  /// No description provided for @ctaLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Login'**
+  String get ctaLogin;
 
-  /// `Password`
-  String get labelPassword {
-    return Intl.message('Password', name: 'labelPassword', desc: '', args: []);
-  }
+  /// No description provided for @ctaSignUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign Up'**
+  String get ctaSignUp;
 
-  /// `Confirm Password`
-  String get labelConfirmPassword {
-    return Intl.message(
-      'Confirm Password',
-      name: 'labelConfirmPassword',
-      desc: '',
-      args: [],
-    );
-  }
+  /// No description provided for @labelEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get labelEmail;
 
-  /// `Passwords do not match.`
-  String get errorPasswordsDoNotMatch {
-    return Intl.message(
-      'Passwords do not match.',
-      name: 'errorPasswordsDoNotMatch',
-      desc: '',
-      args: [],
-    );
-  }
+  /// No description provided for @labelPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get labelPassword;
 
-  /// `Min 8 characters long: 1 uppercase letter, 1 lowercase letter, 1 number, and 1 special character.`
-  String get passwordInstructions {
-    return Intl.message(
-      'Min 8 characters long: 1 uppercase letter, 1 lowercase letter, 1 number, and 1 special character.',
-      name: 'passwordInstructions',
-      desc: '',
-      args: [],
-    );
-  }
+  /// No description provided for @labelConfirmPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Password'**
+  String get labelConfirmPassword;
 
-  /// `I agree to the Terms and Conditions`
-  String get labelAgreeToTerms {
-    return Intl.message(
-      'I agree to the Terms and Conditions',
-      name: 'labelAgreeToTerms',
-      desc: '',
-      args: [],
-    );
-  }
+  /// No description provided for @errorPasswordsDoNotMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords do not match.'**
+  String get errorPasswordsDoNotMatch;
 
-  /// `Email is required.`
-  String get errorEmailRequired {
-    return Intl.message(
-      'Email is required.',
-      name: 'errorEmailRequired',
-      desc: '',
-      args: [],
-    );
-  }
+  /// No description provided for @passwordInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'Min 8 characters long: 1 uppercase letter, 1 lowercase letter, 1 number, and 1 special character.'**
+  String get passwordInstructions;
 
-  /// `Password is required.`
-  String get errorPasswordRequired {
-    return Intl.message(
-      'Password is required.',
-      name: 'errorPasswordRequired',
-      desc: '',
-      args: [],
-    );
-  }
+  /// No description provided for @labelAgreeToTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'I agree to the Terms and Conditions'**
+  String get labelAgreeToTerms;
 
-  /// `Login`
-  String get titleLogin {
-    return Intl.message('Login', name: 'titleLogin', desc: '', args: []);
-  }
+  /// No description provided for @errorEmailRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Email is required.'**
+  String get errorEmailRequired;
 
-  /// `Sign Up`
-  String get titleSignUp {
-    return Intl.message('Sign Up', name: 'titleSignUp', desc: '', args: []);
-  }
+  /// No description provided for @errorPasswordRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Password is required.'**
+  String get errorPasswordRequired;
 
-  /// `Use your email and password to login to your account.`
-  String get titleLoginSubtitle {
-    return Intl.message(
-      'Use your email and password to login to your account.',
-      name: 'titleLoginSubtitle',
-      desc: '',
-      args: [],
-    );
-  }
+  /// No description provided for @titleLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Login'**
+  String get titleLogin;
 
-  /// `Create an account using your email and password.`
-  String get titleSignUpSubtitle {
-    return Intl.message(
-      'Create an account using your email and password.',
-      name: 'titleSignUpSubtitle',
-      desc: '',
-      args: [],
-    );
-  }
+  /// No description provided for @titleSignUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign Up'**
+  String get titleSignUp;
 
-  /// `Please enter a valid email address.`
-  String get errorEmailInvalid {
-    return Intl.message(
-      'Please enter a valid email address.',
-      name: 'errorEmailInvalid',
-      desc: '',
-      args: [],
-    );
-  }
+  /// No description provided for @titleLoginSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Use your email and password to login to your account.'**
+  String get titleLoginSubtitle;
 
-  /// `Password is too weak.`
-  String get errorPasswordWeak {
-    return Intl.message(
-      'Password is too weak.',
-      name: 'errorPasswordWeak',
-      desc: '',
-      args: [],
-    );
-  }
+  /// No description provided for @titleSignUpSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create an account using your email and password.'**
+  String get titleSignUpSubtitle;
 
-  /// `Invalid email or password.`
-  String get loginErrorInvalidCredentials {
-    return Intl.message(
-      'Invalid email or password.',
-      name: 'loginErrorInvalidCredentials',
-      desc: '',
-      args: [],
-    );
-  }
+  /// No description provided for @errorEmailInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a valid email address.'**
+  String get errorEmailInvalid;
 
-  /// `This should open the terms and conditions URL.`
-  String get hintTermsAndConditions {
-    return Intl.message(
-      'This should open the terms and conditions URL.',
-      name: 'hintTermsAndConditions',
-      desc: '',
-      args: [],
-    );
-  }
+  /// No description provided for @errorPasswordWeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Password is too weak.'**
+  String get errorPasswordWeak;
 
-  /// `DEV`
-  String get debugModeLabel {
-    return Intl.message('DEV', name: 'debugModeLabel', desc: '', args: []);
-  }
+  /// No description provided for @loginErrorInvalidCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid email or password.'**
+  String get loginErrorInvalidCredentials;
 
-  /// `RESET`
-  String get debugModeResetApp {
-    return Intl.message('RESET', name: 'debugModeResetApp', desc: '', args: []);
-  }
+  /// No description provided for @hintTermsAndConditions.
+  ///
+  /// In en, this message translates to:
+  /// **'This should open the terms and conditions URL.'**
+  String get hintTermsAndConditions;
 
-  /// `Reset App`
-  String get debugModeResetAppTitle {
-    return Intl.message(
-      'Reset App',
-      name: 'debugModeResetAppTitle',
-      desc: '',
-      args: [],
-    );
-  }
+  /// No description provided for @debugModeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'DEV'**
+  String get debugModeLabel;
 
-  /// `Are you sure you want to reset the app?`
-  String get debugModeResetAppMessage {
-    return Intl.message(
-      'Are you sure you want to reset the app?',
-      name: 'debugModeResetAppMessage',
-      desc: '',
-      args: [],
-    );
-  }
+  /// No description provided for @debugModeResetApp.
+  ///
+  /// In en, this message translates to:
+  /// **'RESET'**
+  String get debugModeResetApp;
 
-  /// `Cancel`
-  String get debugModeCancel {
-    return Intl.message('Cancel', name: 'debugModeCancel', desc: '', args: []);
-  }
+  /// No description provided for @debugModeResetAppTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset App'**
+  String get debugModeResetAppTitle;
 
-  /// `Confirm`
-  String get debugModeConfirm {
-    return Intl.message(
-      'Confirm',
-      name: 'debugModeConfirm',
-      desc: '',
-      args: [],
-    );
-  }
+  /// No description provided for @debugModeResetAppMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to reset the app?'**
+  String get debugModeResetAppMessage;
 
-  /// `Back`
-  String get onboardingBack {
-    return Intl.message('Back', name: 'onboardingBack', desc: '', args: []);
-  }
+  /// No description provided for @debugModeCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get debugModeCancel;
 
-  /// `Next`
-  String get onboardingNext {
-    return Intl.message('Next', name: 'onboardingNext', desc: '', args: []);
-  }
+  /// No description provided for @debugModeConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get debugModeConfirm;
 
-  /// `Start`
-  String get onboardingStart {
-    return Intl.message('Start', name: 'onboardingStart', desc: '', args: []);
-  }
+  /// No description provided for @onboardingBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get onboardingBack;
 
-  /// `Welcome`
-  String get onboardingPage1Title {
-    return Intl.message(
-      'Welcome',
-      name: 'onboardingPage1Title',
-      desc: '',
-      args: [],
-    );
-  }
+  /// No description provided for @onboardingNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get onboardingNext;
 
-  /// `This is the first page of the onboarding flow`
-  String get onboardingPage1Description {
-    return Intl.message(
-      'This is the first page of the onboarding flow',
-      name: 'onboardingPage1Description',
-      desc: '',
-      args: [],
-    );
-  }
+  /// No description provided for @onboardingStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get onboardingStart;
 
-  /// `Discover`
-  String get onboardingPage2Title {
-    return Intl.message(
-      'Discover',
-      name: 'onboardingPage2Title',
-      desc: '',
-      args: [],
-    );
-  }
+  /// No description provided for @onboardingPage1Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome'**
+  String get onboardingPage1Title;
 
-  /// `This is the second page of the onboarding flow`
-  String get onboardingPage2Description {
-    return Intl.message(
-      'This is the second page of the onboarding flow',
-      name: 'onboardingPage2Description',
-      desc: '',
-      args: [],
-    );
-  }
+  /// No description provided for @onboardingPage1Description.
+  ///
+  /// In en, this message translates to:
+  /// **'This is the first page of the onboarding flow'**
+  String get onboardingPage1Description;
 
-  /// `Connect`
-  String get onboardingPage3Title {
-    return Intl.message(
-      'Connect',
-      name: 'onboardingPage3Title',
-      desc: '',
-      args: [],
-    );
-  }
+  /// No description provided for @onboardingPage2Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover'**
+  String get onboardingPage2Title;
 
-  /// `This is the third page of the onboarding flow`
-  String get onboardingPage3Description {
-    return Intl.message(
-      'This is the third page of the onboarding flow',
-      name: 'onboardingPage3Description',
-      desc: '',
-      args: [],
-    );
-  }
+  /// No description provided for @onboardingPage2Description.
+  ///
+  /// In en, this message translates to:
+  /// **'This is the second page of the onboarding flow'**
+  String get onboardingPage2Description;
 
-  /// `Get Started`
-  String get onboardingPage4Title {
-    return Intl.message(
-      'Get Started',
-      name: 'onboardingPage4Title',
-      desc: '',
-      args: [],
-    );
-  }
+  /// No description provided for @onboardingPage3Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect'**
+  String get onboardingPage3Title;
 
-  /// `This is the fourth page of the onboarding flow`
-  String get onboardingPage4Description {
-    return Intl.message(
-      'This is the fourth page of the onboarding flow',
-      name: 'onboardingPage4Description',
-      desc: '',
-      args: [],
-    );
-  }
+  /// No description provided for @onboardingPage3Description.
+  ///
+  /// In en, this message translates to:
+  /// **'This is the third page of the onboarding flow'**
+  String get onboardingPage3Description;
 
-  /// `Page {currentPage} of {totalPages}`
-  String onboardingPageIndicator(Object currentPage, Object totalPages) {
-    return Intl.message(
-      'Page $currentPage of $totalPages',
-      name: 'onboardingPageIndicator',
-      desc: '',
-      args: [currentPage, totalPages],
-    );
-  }
+  /// No description provided for @onboardingPage4Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Get Started'**
+  String get onboardingPage4Title;
+
+  /// No description provided for @onboardingPage4Description.
+  ///
+  /// In en, this message translates to:
+  /// **'This is the fourth page of the onboarding flow'**
+  String get onboardingPage4Description;
+
+  /// No description provided for @onboardingPageIndicator.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {currentPage} of {totalPages}'**
+  String onboardingPageIndicator(Object currentPage, Object totalPages);
 }
 
-class AppLocalizationDelegate extends LocalizationsDelegate<S> {
-  const AppLocalizationDelegate();
+class _SDelegate extends LocalizationsDelegate<S> {
+  const _SDelegate();
 
-  List<Locale> get supportedLocales {
-    return const <Locale>[
-      Locale.fromSubtags(languageCode: 'en'),
-      Locale.fromSubtags(languageCode: 'es'),
-    ];
+  @override
+  Future<S> load(Locale locale) {
+    return SynchronousFuture<S>(lookupS(locale));
   }
 
   @override
-  bool isSupported(Locale locale) => _isSupported(locale);
-  @override
-  Future<S> load(Locale locale) => S.load(locale);
-  @override
-  bool shouldReload(AppLocalizationDelegate old) => false;
+  bool isSupported(Locale locale) =>
+      <String>['en', 'es'].contains(locale.languageCode);
 
-  bool _isSupported(Locale locale) {
-    for (var supportedLocale in supportedLocales) {
-      if (supportedLocale.languageCode == locale.languageCode) {
-        return true;
-      }
-    }
-    return false;
+  @override
+  bool shouldReload(_SDelegate old) => false;
+}
+
+S lookupS(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return SEn();
+    case 'es':
+      return SEs();
   }
+
+  throw FlutterError(
+    'S.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
 }

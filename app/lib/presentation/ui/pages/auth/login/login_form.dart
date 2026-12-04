@@ -5,7 +5,7 @@ import 'package:app/presentation/ui/components/primary_button.dart';
 import 'package:app/presentation/ui/custom/terms_services_check.dart';
 import 'package:common/core/resource.dart';
 import 'package:domain/bloc/auth/auth_cubit.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
 import 'package:common/validators/form_validator.dart';

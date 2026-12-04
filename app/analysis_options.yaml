@@ -10,7 +10,7 @@ analyzer:
     - ios/**
     - web/**
     - linux/**
-    # intl_utils output (regenerate with `melos run gen:l10n`, never edit by hand).
+    # flutter gen-l10n output (regenerate with `melos run gen:l10n`, never edit by hand).
     - lib/presentation/resources/locale/generated/**
 include: package:flutter_lints/flutter.yaml
 

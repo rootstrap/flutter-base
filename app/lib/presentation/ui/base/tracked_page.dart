@@ -1,7 +1,7 @@
 import 'package:app/main/init.dart';
 import 'package:app/presentation/ui/base/route_observer.dart';
 import 'package:common/analytics/abstract/analytics_client.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A base class for pages that are tracked for analytics purposes.
 /// This class can be extended to implement specific tracking logic

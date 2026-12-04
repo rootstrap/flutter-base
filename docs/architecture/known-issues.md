@@ -66,8 +66,10 @@ That's acceptable, but it means "where business rules go" is by convention only 
 entrypoint.
 
 **#13 Dependency hygiene.**
-- `intl_utils` (a code generator) is a runtime dependency of `app` and `common`, and `flutter_gen` is an unversioned
-  `app` dev dependency that nothing uses.
+- `flutter_gen` is an `app` dev dependency that nothing uses. (`intl_utils`, formerly a runtime dependency of `app`
+  and `common`, was discontinued and replaced by Flutter's `gen-l10n` in the Flutter 3.50 upgrade.)
+- `common` declares `intl` and `flutter_localizations` but doesn't import them; `domain` and `data` declare
+  `flutter_localizations` without importing it.
 - Most test dependencies (`bloc_test`, `mocktail`, `build_runner`) are still unused (#3). `equatable` is declared in
   `app`, `data` and `domain` but not imported anywhere.
 
@@ -99,8 +101,8 @@ never initialized (#4). Consider making it opt-in per project.
 **#19 Lock files are not committed.** `pubspec.lock` and SPM's `Package.resolved` are git-ignored (`*.lock` in the root
 `.gitignore`), so two checkouts can resolve different versions. Committing them is the usual choice for an application.
 
-**#20 compileSdk 37 is ahead of Flutter's default.** `permission_handler` 13 requires it, while Flutter 3.47 defaults to
-36, so machines and CI must install `platforms;android-37.0` (`ci.yml` does). `targetSdk` stays 36.
+**#20 compileSdk 37 is ahead of Flutter's default.** `permission_handler` 13 requires it, while Flutter defaults to
+36 (still true in 3.50), so machines and CI must install `platforms;android-37.0` (`ci.yml` does). `targetSdk` stays 36.
 
 **#21 AGP 9 compatibility flags.** `android/gradle.properties` sets `android.newDsl=false` and `android.builtInKotlin=false`,
-as the Flutter 3.47 template does. Both are transitional; revisit them when Flutter moves to the new DSL and built-in Kotlin.
+as the Flutter 3.47 and 3.50 templates do. Both are transitional; revisit them when Flutter moves to the new DSL and built-in Kotlin.
