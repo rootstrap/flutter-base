@@ -31,6 +31,8 @@ onboarding, home, splash) are there to show the patterns. Replace them with your
 | Android SDK | platform 37 | `sdkmanager "platforms;android-37.0"` |
 | Xcode | with the iOS 15.0+ SDK | For iOS builds. CocoaPods is **not** needed: iOS plugins use Swift Package Manager |
 
+`./setup.sh` installs FVM, the pinned Flutter and Melos for you (see [Start a new project](#start-a-new-project)).
+
 If your shell can't find `fvm` or `melos`, add `export PATH="$PATH":"$HOME/.pub-cache/bin"` to `~/.zshrc` or
 `~/.bashrc`.
 
@@ -43,36 +45,48 @@ the pinned SDK. Melos scripts already use it.
 
    ![template](app/template.png)
 
-2. **Install the pinned Flutter version** from the repository root:
+2. **Run the setup script** from the repository root, with the app name, the bundle ID and, optionally, your
+   project board (Jira, Linear, GitHub Projects...):
 
    ```bash
-   fvm install
+   ./setup.sh --name "My App" --bundle-id com.company.myapp \
+     --board https://company.atlassian.net/jira/software/projects/ABC/boards/1
    ```
 
-3. **Initialize the project.** The command prompts for the app name, the Dart package name and the bundle ID, shows
-   every change, and asks for confirmation:
+   The script:
+   - installs the Flutter version pinned in `.fvmrc` with FVM (and FVM and Melos, if they're missing);
+   - initializes the project: app name, Dart package name (`my_app`, derived from the name), Android application ID and
+     namespace, iOS bundle ID, the Kotlin package, the web manifest, the localized app name and the dev/qa/prod variants
+     built from them. The board is linked from the pull request template;
+   - runs `melos bootstrap` and `melos run verify` (format, analyze and test, as CI does).
 
-   ```bash
-   melos run init
-   ```
+   Add `--dry-run` to see every file it would change without writing anything. Other options: `--package-name`,
+   `--android-application-id` and `--ios-bundle-id` when they must differ from the defaults, and `--skip-verify`
+   (`./setup.sh --help` lists them). Without `--name` and `--bundle-id` it prompts for them in a terminal.
 
-   To run it without prompts (scripts, CI, agents), call the script directly. Use this form whenever a value
-   contains spaces:
-
-   ```bash
-   dart tool/project_init/bin/init.dart --name "My App" --package-name my_app --bundle-id com.company.myapp
-   ```
-
-   Add `--dry-run` to preview the changes. Init validates everything before writing, and it runs **only once**; after
-   that, change identifiers by hand. The parameters, rules and every file it edits are in
+   Init validates everything before writing, and it runs **only once**; after that, change identifiers by hand. In an
+   initialized project, `./setup.sh` with no options only installs the toolchain and dependencies, which is how a new
+   teammate sets up a clone. The parameters, rules and every file init edits are in
    [project-initialization.md](docs/development/project-initialization.md).
 
-4. **Install dependencies and check everything:**
+   <details>
+   <summary>Step by step, without the script (Windows, or to run each part yourself)</summary>
 
    ```bash
+   fvm install                 # the Flutter version pinned in .fvmrc
+   melos run init              # prompts for the name, package name, bundle ID and board
+   # or, without prompts (use this form when a value contains spaces):
+   dart tool/project_init/bin/init.dart --name "My App" --package-name my_app --bundle-id com.company.myapp \
+     --board https://company.atlassian.net/jira/software/projects/ABC/boards/1
    melos bootstrap
-   melos run verify     # format, analyze and test, as CI does
+   melos run verify
    ```
+
+   </details>
+
+3. **Commit the result** of the initialization as the first commit of your project.
+
+4. **Check the toolchain** for the platforms you build: `melos doctor` (Android SDK, Xcode).
 
 5. **Set up the environments** (see [Environments](#environments)).
 
