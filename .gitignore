@@ -134,3 +134,6 @@ app.*.symbols
 /modules/domain/.flutter-plugins
 /modules/domain/.flutter-plugins-dependencies
 /.idea/
+
+# Claude Code personal settings
+.claude/settings.local.json

@@ -184,7 +184,7 @@ Run these from the repository root:
 | Check the toolchain | `melos run doctor` |
 
 A change is done when `melos run verify` passes and the app launches. The full checklist is in
-[CLAUDE.md § Definition of done](CLAUDE.md#definition-of-done).
+[AGENTS.md § Definition of done](AGENTS.md#definition-of-done).
 
 **Before you add code**, read these:
 - [Feature guide](docs/development/feature-guide.md): add a feature end to end (repository → service → cubit → page).
@@ -272,8 +272,13 @@ These apply only when you change **this** repository, not a project created from
 
 ## Documentation
 
-- [CLAUDE.md](CLAUDE.md): quick reference for developers and AI agents (architecture, commands, rules, definition of
-  done).
+- [AGENTS.md](AGENTS.md): quick reference for developers and AI agents (architecture, commands, rules, definition of
+  done). It is the single source for every agent: `CLAUDE.md` imports it, and Cursor, Copilot and Codex read it.
+- [.claude/rules/](.claude/rules/): detailed rules per area (architecture, new feature, Cubits, domain, data,
+  presentation, theme, localization, navigation, testing, workspace). Claude Code loads each one when it touches
+  matching files.
+- `/new-feature` ([.claude/skills/new-feature](.claude/skills/new-feature/SKILL.md)): Claude Code skill that builds a
+  feature end to end following those rules.
 - Architecture: [overview](docs/architecture/overview.md) · [modules](docs/architecture/modules.md) ·
   [known issues](docs/architecture/known-issues.md)
 - Development: [project initialization](docs/development/project-initialization.md) ·
