@@ -74,15 +74,14 @@ entrypoint.
   `app`, `data` and `domain` but not imported anywhere.
 
 **#14 Repository hygiene.**
-There are empty `.github/instructions/*.md.new` files. `app/linux/` contains only generated plugin registrant files (a
+`app/linux/` contains only generated plugin registrant files (a
 partial platform). The template `README.md`/`CHANGELOG.md` are still in each module.
 
 **#15 Documentation drift.**
 The root `README.md` was rewritten to match the code (it used to advertise a Gemini chat, an "RS-GPT-Review" action
 and Bitrise CI, none of which exist). The repository has no `LICENSE` file, so projects must add their own.
-`.cursor/rules/*.mdc` and `.github/instructions/*.instructions.md` prescribe conventions the code doesn't follow
-(PascalCase `AuthService.dart` file names, `ALL_CAPS` constants, "avoid global cubits", entity classes with a
-`parseFlexibleNumber` helper that doesn't exist). `CLAUDE.md` and `docs/` describe the actual code.
+The old `.cursor/rules/*.mdc` and `.github/instructions/*` files, which prescribed conventions the code doesn't follow,
+were replaced by pointers to `AGENTS.md` and `.claude/rules/`, which describe the actual code.
 
 **#16 Resolved.** `app/pubspec.yaml` `version:` is the single source: the iOS xcconfigs no longer override
 `FLUTTER_BUILD_NAME/NUMBER`, and the unused version keys were removed from `android/build.properties`.
