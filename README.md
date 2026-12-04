@@ -92,8 +92,9 @@ the pinned SDK. Melos scripts already use it.
      storeFile=<absolute path to the .jks file>
      ```
 
-     Don't commit this file or the keystore. Without `key.properties`, release builds are signed with the **debug
-     key**, which the Play Store rejects.
+     Don't commit this file or the keystore. Without `key.properties`, a release **app bundle** fails to build
+     (the file Play Store uploads use), unless `CI=true` is set; release APKs fall back to the debug key so
+     `flutter run --release` still works.
    - **iOS signing:** open `app/ios/Runner.xcworkspace` in Xcode and set your team and provisioning for the
      `Runner` target.
    - **Firebase** (optional): add the platform config files and uncomment `Firebase.initializeApp` in the
@@ -132,17 +133,21 @@ Pass it with `--dart-define-from-file=env/.<env>`. Its `ENV` value also selects 
 From `app/`:
 
 ```bash
-# dev
+# dev (the default flavor)
 fvm flutter run -t lib/main/env/main_dev.dart --dart-define-from-file=env/.dev
 
 # qa
-fvm flutter run -t lib/main/env/main_qa.dart --dart-define-from-file=env/.qa
+fvm flutter run --flavor qa -t lib/main/env/main_qa.dart --dart-define-from-file=env/.qa
+
+# prod
+fvm flutter run --flavor prod -t lib/main.dart --dart-define-from-file=env/.prod
 ```
 
-- **iOS:** add `--flavor dev` or `--flavor qa` to use the `Dev`/`QA` schemes. Each installs with its own bundle ID
-  (`<id>.debug.dev`, `<id>.debug.qa`), so the environments can sit side by side on one device.
-- **Android:** don't pass `--flavor`. Android has no product flavors, so the entrypoint alone selects the
-  environment, and every environment installs as `<id>.debug`.
+- **Flavors:** `dev`, `qa` and `prod` exist on both Android (`productFlavors`) and iOS (`Dev`/`QA`/`Prod` schemes).
+  Each installs with its own ID (`<id>.debug.dev`, `<id>.debug.qa`, `<id>.debug` in debug builds), so the
+  environments can sit side by side on one device. `default-flavor: dev` in `app/pubspec.yaml` applies when you
+  omit `--flavor`.
+- **Entrypoint:** always pass `-t` with the flavor's entrypoint. iOS picks it from the scheme, but Android can't.
 - **Web:** `melos run run:web` runs the dev environment in Chrome.
 
 **VS Code:** create a `.vscode/launch.json` (it is git-ignored) with one configuration per environment:
@@ -157,7 +162,7 @@ fvm flutter run -t lib/main/env/main_qa.dart --dart-define-from-file=env/.qa
       "type": "dart",
       "cwd": "app",
       "program": "lib/main/env/main_dev.dart",
-      "toolArgs": ["--dart-define-from-file=env/.dev"]
+      "toolArgs": ["--flavor", "dev", "--dart-define-from-file=env/.dev"]
     }
   ]
 }
@@ -166,8 +171,8 @@ fvm flutter run -t lib/main/env/main_qa.dart --dart-define-from-file=env/.qa
 `.vscode/settings.json` already points the Dart extension at the FVM SDK.
 
 **Android Studio:** set the Flutter SDK path to `<repo>/.fvm/flutter_sdk` (Settings → Languages & Frameworks →
-Flutter). Then add a Flutter run configuration per environment, with the entrypoint as "Dart entrypoint" and
-`--dart-define-from-file=env/.dev` as "Additional run args".
+Flutter). Then add a Flutter run configuration per environment, with the entrypoint as "Dart entrypoint", the flavor
+(`dev`, `qa`, `prod`) as "Build flavor", and `--dart-define-from-file=env/.dev` as "Additional run args".
 
 ## Everyday commands
 
@@ -207,9 +212,13 @@ Key conventions:
 Run these from `app/`, after creating `env/.prod` (with `ENV=prod`) and setting up signing:
 
 ```bash
-fvm flutter build appbundle -t lib/main.dart --dart-define-from-file=env/.prod
-fvm flutter build ipa --release -t lib/main.dart --dart-define-from-file=env/.prod
+fvm flutter build appbundle --flavor prod -t lib/main.dart --dart-define-from-file=env/.prod
+fvm flutter build ipa --release --flavor prod -t lib/main.dart --dart-define-from-file=env/.prod
 ```
+
+Always pass `--flavor prod`: without it the default flavor (`dev`) is built. Android release builds are shrunk with
+R8; if a plugin breaks in release only, add a keep rule in `app/android/app/proguard-rules.pro` and reference it
+from `app/build.gradle.kts`.
 
 The version comes from `version:` in `app/pubspec.yaml`, for both platforms.
 
@@ -217,7 +226,7 @@ The version comes from `version:` in `app/pubspec.yaml`, for both platforms.
 
 GitHub Actions runs on every pull request and every push to `main`:
 
-- **`ci.yml`:** format, analyze and tests, plus an Android debug build. It runs in the template and in every project.
+- **`ci.yml`:** format, analyze and tests, plus an Android debug build of the `dev` flavor. It runs in the template and in every project.
 - **`sonar-qube-scann.yml`:** coverage and a SonarQube scan. It runs **only in initialized projects**: its `gate` job
   reads `flutter_base.json` and skips the scan in the template. To enable it, add the repository secrets `SONAR_TOKEN`
   and `SONAR_URL`, and review `sonar-project.properties`. `SSH_PRIVATE_KEY` is only needed if you add private git
@@ -236,7 +245,11 @@ When the team agrees on a new version:
    package names the initializer tests report to `tool/project_init/lib/src/resolved_packages.dart`.
 4. Match the Android build tools (Gradle, AGP, Kotlin plugin) to the versions the new Flutter template uses. They are
    listed in `packages/flutter_tools/lib/src/android/gradle_utils.dart` in the SDK.
-5. Check `melos run verify`, the Android, iOS and web builds, and that the app launches, then commit `.fvmrc` with
+5. Compare the platform folders with a clean project from the new SDK and port what changed, keeping the project's
+   customizations (identity from `build.properties` / `AppIdentity.xcconfig`, signing, flavors and schemes, permissions):
+   `fvm flutter create --org com.rootstrap.base --project-name flutter_base_rootstrap --platforms android,ios,web <tmp dir>`,
+   then diff its `android/`, `ios/` and `web/` against `app/`. Don't copy the generated `DEVELOPMENT_TEAM` or app names.
+6. Check `melos run verify`, the Android, iOS and web builds, and that the app launches, then commit `.fvmrc` with
    the rest.
 
 ### Latest upgrade: Flutter 3.50.1 / Dart 3.14.0
@@ -255,6 +268,30 @@ Upgraded from Flutter 3.47.5 / Dart 3.13.4:
   minor versions.
 - **Web:** `web/index.html` uses the `flutter_bootstrap.js` loader instead of the deprecated `loadEntrypoint`.
 - **Initializer:** app names can't contain `{` or `}`, which are placeholder syntax in `.arb` files.
+- **Platform folders** (compared with a clean 3.50.1 project): Android Gradle scripts moved to the Kotlin DSL
+  (`*.gradle.kts`), the manifest gained `taskAffinity=""` and the `PROCESS_TEXT` query, iOS uses a `SceneDelegate.swift`
+  subclass and the template's new project settings, and the `Dev`/`QA` schemes match the `Runner` scheme (their
+  Profile action now uses the `Profile dev`/`Profile qa` configurations). `web/` already matched the template.
+- **Platform configuration review:**
+  - Android `dev`/`qa`/`prod` product flavors with the same IDs and names as the iOS configurations, a new iOS
+    `Prod` scheme, and `default-flavor: dev`.
+  - Android declares the photo and notification permissions `PermissionManager` requests (they always failed on
+    Android 13+), and marks the camera as optional so Google Play doesn't hide the app from devices without one.
+  - Release app bundles need `key.properties` outside CI, and Android release builds use R8.
+  - iOS permission texts are clearer and translated (`InfoPlist.strings`, en/es), `CFBundleLocalizations` is
+    declared, debug app names no longer include the version, the deprecated
+    `UIViewControllerBasedStatusBarAppearance` key is gone, and the flavor xcconfig files no longer ship inside
+    the app.
+- **DEV bar:** the debug banner keeps its controls below the status bar (inside the safe area) on both platforms.
+
+**What changes for you:**
+- Release builds must pass `--flavor prod` (`flutter build appbundle --flavor prod ...`, `flutter build ipa --flavor
+  prod ...`). Without it, the default `dev` flavor is built.
+- Plain `flutter run` installs the dev app (`<id>.debug.dev`, "<name> Dev") on both platforms. An app installed
+  before this change (`<id>.debug`) stays on the device as a separate app; delete it.
+- Building a release app bundle locally needs `app/android/key.properties` (see step 7 of
+  [Start a new project](#start-a-new-project)).
+- Update your IDE run configurations to pass the flavor (see [Run the app](#run-the-app)).
 
 ## Contributing to the template
 

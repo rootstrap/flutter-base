@@ -52,8 +52,10 @@ everywhere. This page covers what comes after.
   domains config. Add them per platform.
 
 ### Signing and release
-- [ ] Android: create a keystore and `android/key.properties` (git-ignored). `build.gradle` reads `storeFile`, `storePassword`,
-  `keyAlias`, and `keyPassword`.
+- [ ] Android: create a keystore and `android/key.properties` (git-ignored). `app/build.gradle.kts` reads `storeFile`, `storePassword`,
+  `keyAlias`, and `keyPassword`. Without it, `flutter build appbundle` fails outside CI.
+- [ ] Permissions: `AndroidManifest.xml` and the iOS `Info.plist` / `InfoPlist.strings` (en, es) declare camera,
+  photos and notifications for `PermissionManager`. Remove the ones the app doesn't use, and write real usage texts.
 - [ ] iOS: signing team and provisioning profiles in Xcode. None are committed, and the README marks this as TODO.
 - [ ] Versioning: `version:` in `app/pubspec.yaml` is the single source for Android and iOS. Bump it there, or pass
   `--build-name` / `--build-number` to `flutter build`.

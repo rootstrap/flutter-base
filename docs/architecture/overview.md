@@ -161,15 +161,19 @@ shows the alternative single-file, suffixed format. See known-issues #2 for the 
 naming in comments vs. `.dev` on disk, and the fact that bundled env files are readable by anyone with the binary).
 
 Platform flavor support:
-- **iOS:** build configurations `Debug/Release/Profile` × (`dev`, `qa`, and default), and schemes `Dev`, `QA`,
-  `Runner`. `ios/Flutter/AppIdentity.xcconfig` holds `APP_BUNDLE_ID` and `APP_DISPLAY_NAME`. `ios/Flutter/Debug.xcconfig`,
+- **Flavors:** `dev`, `qa` and `prod` on both platforms, selected with `--flavor`. `default-flavor: dev` in
+  `app/pubspec.yaml` applies when it is omitted. The flavor sets the app ID and name; the Dart entrypoint is still
+  passed with `-t` (iOS also sets it per scheme, Android can't).
+- **iOS:** build configurations `Debug/Release/Profile` × (`dev`, `qa`, `prod`, and default), and schemes `Dev`, `QA`,
+  `Prod`, `Runner` (`Prod` and `Runner` build the same app; `Runner` is what Xcode opens by default). `ios/Flutter/AppIdentity.xcconfig` holds `APP_BUNDLE_ID` and `APP_DISPLAY_NAME`. `ios/Flutter/Debug.xcconfig`,
   `Release.xcconfig`, `ios/dev.xcconfig` and `ios/qa.xcconfig` include it and set `FLUTTER_TARGET` and `FLUTTER_APP_NAME`.
   Bundle ID = `$(APP_BUNDLE_ID)` plus `.debug`, `.dev` or `.qa` suffixes; the full table is in
   [project-initialization.md](../development/project-initialization.md#what-init-changes). Plugins are integrated
-  with Swift Package Manager (no CocoaPods), and the app uses the UIScene lifecycle (`FlutterSceneDelegate`).
-- **Android:** no product flavors. `android/build.properties` holds `flutter.applicationId`, `flutter.namespace` and
-  `flutter.appName` (the launcher label, via the `appLabel` manifest placeholder) plus the SDK levels. The debug build type
-  adds `.debug`. Environment selection is by `-t` entrypoint only.
+  with Swift Package Manager (no CocoaPods), and the app uses the UIScene lifecycle (`Runner/SceneDelegate.swift`, a `FlutterSceneDelegate` subclass, as in the Flutter template).
+- **Android:** product flavors `dev`, `qa`, `prod`. `android/build.properties` holds `flutter.applicationId`,
+  `flutter.namespace` and `flutter.appName` plus the SDK levels; `app/build.gradle.kts` derives each variant's
+  application ID and launcher label (the `appLabel` manifest placeholder) from them, with the same suffixes and names
+  as iOS. The Gradle scripts use the Kotlin DSL (`*.gradle.kts`).
 
 ## Error handling
 

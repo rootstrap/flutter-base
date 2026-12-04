@@ -117,14 +117,15 @@ FVM (`fvm flutter …`) so you use the pinned SDK; the commands below say `flutt
 | Run web (dev) | `melos run run:web` |
 | Check toolchain | `melos doctor` |
 | Coverage + Sonar | `python3 coverage/full_coverage.py --dry-run` (drop `--dry-run` to execute; `--ci` for non-interactive) |
-| Build Android | `cd app && flutter build apk --debug -t lib/main/env/main_dev.dart --dart-define-from-file=env/.dev` (release: `flutter build appbundle -t lib/main.dart --dart-define-from-file=<env file>`) |
-| Build iOS | `cd app && flutter build ios --simulator --debug -t lib/main/env/main_dev.dart --dart-define-from-file=env/.dev` (release: `flutter build ipa --release -t lib/main.dart --dart-define-from-file=<env file>`) |
+| Build Android | `cd app && flutter build apk --debug -t lib/main/env/main_dev.dart --dart-define-from-file=env/.dev` (release: `flutter build appbundle --flavor prod -t lib/main.dart --dart-define-from-file=<env file>`) |
+| Build iOS | `cd app && flutter build ios --simulator --debug -t lib/main/env/main_dev.dart --dart-define-from-file=env/.dev` (release: `flutter build ipa --release --flavor prod -t lib/main.dart --dart-define-from-file=<env file>`) |
 
 `analyze`, `format` and `test` are root scripts that shadow Melos's built-in commands of the same name, so
 `melos analyze` and `melos run analyze` run the same thing. Don't make such a script call the built-in: it recurses.
 
-Flavors: iOS has `Dev`/`QA`/`Runner` schemes (`--flavor dev|qa` works on iOS). Android has **no**
-`productFlavors`, so select the environment with `-t <entrypoint>` only. Details are in overview.md.
+Flavors: `dev`, `qa` and `prod` on both platforms (Android `productFlavors`, iOS `Dev`/`QA`/`Prod` schemes).
+`default-flavor: dev` (app pubspec) applies when `--flavor` is omitted, so release builds must pass `--flavor prod`.
+Always pass the matching `-t <entrypoint>` too: Android can't pick it from the flavor. Details are in overview.md.
 
 ## Rules for changing this repository
 
